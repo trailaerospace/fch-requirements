@@ -87,6 +87,12 @@ change_history:                        # Version tracking
 - Include version if file is maintained for multiple design revisions
 - Examples: `power_supply_v2.yml`, `thermal_management.yml`, `board_stackup.yml`
 
+### Function Names
+- Write function names in direct form: imperative verb followed by the object
+- Use "Control Pitch", not "Pitch Control"; "Monitor Battery Health", not "Battery Health Monitoring"
+- High-level functions use the "Provide <capability>" form
+- Low-level function IDs: `LLF-HLF-XX-YY` (XX = parent HLF number, YY = sequence within parent)
+
 ## Domain Terminology
 
 **Subsystems**:

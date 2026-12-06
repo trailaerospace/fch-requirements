@@ -1,0 +1,805 @@
+# FCH Low-Level Functions
+# Flight Control Hardware - Detailed Functional Decomposition
+# Based on: ARP4754A System Development Methodology
+# RPAS Application for Autonomous Flight Control
+
+system_name: Flight Control Hardware (FCH)
+function_level: Low-Level Functions (L0.5)
+version: 1.0
+date_created: 2026-12-06
+
+# ============================================================================
+# HLF-001: Provide Stability & Control
+# ============================================================================
+stability_control_functions:
+
+  - id: LLF-HLF-001-01
+    name: "Control Pitch"
+    description: |
+      Manage aircraft pitch attitude through suitable control actuators.
+      Processes pitch command inputs and sensor feedback to generate control commands.
+      Regulates pitch rate and pitch angle to maintain desired attitude.
+      Implements pitch control law with feedback compensation.
+    criticality: TBD
+    parent: HLF-001
+
+  - id: LLF-HLF-001-02
+    name: "Control Roll"
+    description: |
+      Manage aircraft roll attitude through suitable control actuators.
+      Processes roll command inputs and sensor feedback to generate control commands.
+      Regulates roll rate and bank angle to maintain desired attitude.
+      Implements roll control law with cross-axis coupling compensation.
+    criticality: TBD
+    parent: HLF-001
+
+  - id: LLF-HLF-001-03
+    name: "Control Yaw"
+    description: |
+      Manage aircraft heading through suitable control actuators.
+      Processes yaw/heading command inputs and sensor feedback to generate control commands.
+      Regulates yaw rate and heading angle to maintain desired direction.
+      Implements yaw control law with coordination compensation.
+    criticality: TBD
+    parent: HLF-001
+
+  - id: LLF-HLF-001-04
+    name: "Control Throttle and Thrust"
+    description: |
+      Manage motor power output and airspeed through motor control.      
+      Regulates motor thrust to achieve desired airspeed or altitude rate.
+      Monitors motor limits and implements power management.
+    criticality: TBD
+    parent: HLF-001
+
+# ============================================================================
+# HLF-002: Provide Navigation Solution
+# ============================================================================
+navigation_functions:
+
+  - id: LLF-HLF-002-01
+    name: "Process GPS Position"
+    description: |
+      Process GPS measurements and extract position/velocity information.
+      Validates GPS data quality, fix type, and number of tracked satellites.      
+      Provides GPS-based position estimate with uncertainty bounds.
+    criticality: TBD
+    parent: HLF-002
+
+  - id: LLF-HLF-002-02
+    name: "Maintain Inertial Navigation Solution"
+    description: |
+      Maintain continuous position and velocity estimate using inertial measurements.
+      Integrates accelerometer outputs to compute velocity and position.
+      Integrates gyroscope outputs to track attitude changes.
+      Uses magnetometer measurements to track heading.
+      Provides navigation solution during GPS outages and GPS-denied environments.
+    criticality: TBD
+    parent: HLF-002
+
+  - id: LLF-HLF-002-03
+    name: "Fuse Navigation Sensor Data"
+    description: |
+      Fuse GPS, INS, barometric, and magnetometer data into optimal state estimate.
+      Implements Kalman filter or similar optimal estimation algorithm.
+      Weights sensor measurements based on accuracy and validity estimates.
+      Provides fused position, velocity, and attitude with covariance estimates.
+    criticality: TBD
+    parent: HLF-002
+
+  - id: LLF-HLF-002-04
+    name: "Estimate Attitude"
+    description: |
+      Determine aircraft pitch, roll, and yaw angles from sensor measurements.
+      Processes accelerometer data to estimate pitch and roll angles.
+      Processes gyroscope data to track attitude rate changes.
+      Processes magnetometer data to estimate yaw/heading.
+      Provides attitude estimate with uncertainty bounds.
+    criticality: TBD
+    parent: HLF-002
+
+  - id: LLF-HLF-002-05
+    name: "Determine Altitude"
+    description: |
+      Determine aircraft altitude above mean sea level and ground level.
+      Processes barometric altimeter measurements with error correction.
+      Processes GPS altitude data with validation.
+      Provides altitude estimate with accuracy assessment.      
+    criticality: TBD
+    parent: HLF-002
+
+  - id: LLF-HLF-002-06
+    name: "Estimate Velocity"
+    description: |
+      Determine aircraft velocity in earth-fixed and body-fixed frames.
+      Derives velocity from position rate of change.
+      Derives velocity from GPS Doppler measurements.      
+      Provides airspeed and ground speed estimates.
+    criticality: TBD
+    parent: HLF-002
+
+# ============================================================================
+# HLF-003: Provide Power Distribution
+# ============================================================================
+power_functions:
+
+  - id: LLF-HLF-003-01
+    name: "Regulate Power"
+    description: |
+      Regulate battery voltage to stable levels for downstream components.
+      Implements buck converters or linear regulators for different voltage rails.
+      Monitors and maintains voltage within acceptable operating ranges.
+      Provides stable power for analog and digital circuits.
+    criticality: TBD
+    parent: HLF-003
+
+  - id: LLF-HLF-003-02
+    name: "Sequence Power and Protect Against Faults"
+    description: |
+      Control power-up and power-down sequence for system components.
+      Implements soft-start to limit inrush current.
+      Monitors for overcurrent conditions and implements circuit protection.
+      Implements automatic shutdown on fault detection.
+    criticality: TBD
+    parent: HLF-003
+
+  - id: LLF-HLF-003-03
+    name: "Monitor Battery State of Charge"
+    description: |
+      Monitor remaining battery energy and estimate time to depletion.
+      Processes battery voltage and current measurements.      
+      Provides state-of-charge percentage to mission planning functions.
+    criticality: TBD
+    parent: HLF-003
+
+  - id: LLF-HLF-003-04
+    name: "Monitor Battery Health"
+    description: |
+      Monitor battery condition and predict remaining useful life.      
+      Monitors battery temperature and internal resistance.
+      Alerts on battery degradation or end-of-life conditions.
+    criticality: TBD
+    parent: HLF-003
+
+  - id: LLF-HLF-003-05
+    name: "Detect and Warn Low Power"
+    description: |
+      Detect when battery voltage approaches critical minimum.
+      Generates low-power warnings at multiple battery level thresholds.
+      Initiates safe landing or return-to-launch procedures on critical low power.
+      Provides battery level indication to remote pilot.
+    criticality: TBD
+    parent: HLF-003
+
+  - id: LLF-HLF-003-06
+    name: "Manage Loads"
+    description: |
+      Manage power distribution to different payload and subsystem loads.
+      Prioritizes critical loads (flight control) over secondary loads (payload).
+      Implements power shedding on battery low condition.
+      Monitors and balances current consumption across power rails.
+    criticality: TBD
+    parent: HLF-003
+
+# ============================================================================
+# HLF-004: Provide Operational Awareness
+# ============================================================================
+awareness_functions:
+
+  - id: LLF-HLF-004-01
+    name: "Aggregate Flight Parameters"
+    description: |
+      Collect and aggregate flight parameters into comprehensive status display.
+      Gathers position, altitude, airspeed, attitude, heading, and throttle data.
+      Formats data for human interpretation and decision-making.
+      Provides real-time parameter updates to display systems.
+    criticality: TBD
+    parent: HLF-004
+
+  - id: LLF-HLF-004-02
+    name: "Monitor System State"
+    description: |
+      Track system operating mode and configuration state.
+      Monitors flight phases (preflight, takeoff, cruise, landing).
+      Monitors control mode (manual, stabilized, autopilot).
+      Tracks active sensor sets and redundancy status.
+    criticality: TBD
+    parent: HLF-004
+
+  - id: LLF-HLF-004-03
+    name: "Generate Status Summary"
+    description: |
+      Generate consolidated system health and status summary.
+      Aggregates individual subsystem health into overall system status.
+      Creates status indicators for critical parameters.
+      Provides succinct status for operator awareness.
+    criticality: TBD
+    parent: HLF-004
+
+  - id: LLF-HLF-004-04
+    name: "Generate Alerts for Out-of-Nominal Conditions"
+    description: |
+      Generate alerts when system parameters exceed nominal ranges.
+      Monitors parameter thresholds and generates warnings when exceeded.
+      Prioritizes alerts by severity and criticality.
+      Provides audible/visual alert indication to operator.
+    criticality: TBD
+    parent: HLF-004
+
+  - id: LLF-HLF-004-05
+    name: "Track Mode State"
+    description: |
+      Track and log all mode changes and state transitions.
+      Records mode transition timestamps and reasons.
+      Maintains mode transition history for analysis.
+      Provides current mode indication to operator and autopilot.
+    criticality: TBD
+    parent: HLF-004
+
+  - id: LLF-HLF-004-06
+    name: "Monitor Performance"
+    description: |
+      Monitor system performance against expected baselines.
+      Tracks control surface response times and accuracies.
+      Monitors sensor latencies and update rates.
+      Detects performance degradation and alerts operator.
+    criticality: TBD
+    parent: HLF-004
+
+# ============================================================================
+# HLF-005: Provide Mission Management
+# ============================================================================
+mission_functions:
+
+  - id: LLF-HLF-005-01
+    name: "Manage Mission Phases"
+    description: |
+      Manage transitions between mission phases (preflight, takeoff, cruise, landing).
+      Implements state machine for mission phase transitions.
+      Applies phase-specific control laws and constraints.
+      Provides phase status to operator and other subsystems.
+    criticality: TBD
+    parent: HLF-005
+
+  - id: LLF-HLF-005-02
+    name: "Manage Waypoints"
+    description: |
+      Manage waypoint list and track progress through mission.
+      Receives waypoint updates from ground control station.
+      Tracks current and next waypoint indices.
+      Computes navigation guidance to waypoints.
+    criticality: TBD
+    parent: HLF-005
+
+  - id: LLF-HLF-005-03
+    name: "Execute Flight Plan"
+    description: |
+      Execute pre-programmed flight plan with contingency handling.
+      Initiates sequential mission segments based on flight plan.
+      Adapts segment execution based on current flight state.
+      Handles segment completion detection and transition logic.
+    criticality: TBD
+    parent: HLF-005
+
+  - id: LLF-HLF-005-04
+    name: "Hold Altitude"
+    description: |
+      Maintain desired altitude through pitch control adjustment.
+      Processes altitude command and current altitude estimate.
+      Implements altitude control law with rate limiting.      
+    criticality: TBD
+    parent: HLF-005
+
+  - id: LLF-HLF-005-05
+    name: "Hold Heading"
+    description: |
+      Maintain desired heading through yaw control adjustment.
+      Processes heading command and current heading estimate.
+      Implements heading control law with rate limiting.      
+    criticality: TBD
+    parent: HLF-005
+
+- id: LLF-HLF-005-06
+    name: "Hold Position"
+    description: |
+      Maintain desired position through control adjustment.      
+    criticality: TBD
+    parent: HLF-005
+
+  - id: LLF-HLF-005-07
+    name: "Execute Return-to-Launch"
+    description: |
+      Execute automatic return-to-launch upon command or failsafe trigger.
+      Saves launch point coordinates during preflight or manual override.
+      Navigates back to launch point with safe altitude clearance.
+      Transitions to landing phase upon launch point arrival.
+    criticality: TBD
+    parent: HLF-005
+
+  - id: LLF-HLF-005-08
+    name: "Execute Automatic Landing"
+    description: |
+      Execute automatic landing maneuver to recover aircraft safely.
+      Implements descent profile with speed and altitude constraints.
+      Detects landing (ground contact or altitude minimum).
+      Implements engine cutoff and control surface neutralization on landing.
+    criticality: TBD
+    parent: HLF-005
+
+  - id: LLF-HLF-005-09
+    name: "Estimate and Compensate for Wind"
+    description: |
+      Estimate wind vector from GPS and airspeed measurements.
+      Provides wind-corrected navigation guidance.
+      Adapts control parameters based on wind estimate.
+      Supports autonomous operation in wind conditions.
+    criticality: TBD
+    parent: HLF-005
+
+
+# ============================================================================
+# HLF-006: Provide Payload Management
+# ============================================================================
+payload_functions:
+
+  - id: LLF-HLF-006-01
+    name: "Manage Payload Power"
+    description: |
+      Control power delivery to external payload systems.
+      Implements payload power switching and voltage regulation.
+      Monitors payload power consumption and limits.
+      Implements automatic payload power shutdown on fault.
+    criticality: TBD
+    parent: HLF-006
+
+  - id: LLF-HLF-006-02
+    name: "Activate and Deactivate Payload"
+    description: |
+      Control payload startup and shutdown sequences.
+      Implements controlled payload startup to avoid inrush current.
+      Coordinates payload activation with mission phases.
+      Handles payload state transitions and status reporting.
+    criticality: TBD
+    parent: HLF-006
+
+  - id: LLF-HLF-006-03
+    name: "Process Payload Commands"
+    description: |
+      Process and execute commands directed to payload systems.
+      Receives payload commands from ground control station or mission plan.
+      Validates payload command safety and feasibility.
+      Transmits validated commands to payload over serial or digital interface.
+    criticality: TBD
+    parent: HLF-006
+
+  - id: LLF-HLF-006-04
+    name: "Stream Payload Data"
+    description: |
+      Receive and relay payload data to ground control station.
+      Implements payload data reception from serial or network interface.
+      Formats payload data for integration into telemetry stream.
+      Manages payload data buffer and transmission priority.
+    criticality: TBD
+    parent: HLF-006
+
+  - id: LLF-HLF-006-05
+    name: "Monitor Payload Health"
+    description: |
+      Monitor payload operational status and health indicators.
+      Tracks payload power consumption and thermal status.
+      Detects payload communication failures or anomalies.
+      Generates payload health alerts and reports.
+    criticality: TBD
+    parent: HLF-006
+
+  - id: LLF-HLF-006-06
+    name: "Track Payload Power Consumption"
+    description: |
+      Track and log cumulative payload power consumption.
+      Monitors payload current draw in real-time.
+      Maintains history of payload power usage per mission.
+      Supports power budget analysis and mission planning.
+    criticality: TBD
+    parent: HLF-006
+
+# ============================================================================
+# HLF-007: Provide Health and Status Reporting
+# ============================================================================
+reporting_functions:
+
+  - id: LLF-HLF-007-01
+    name: "Generate Telemetry Packets"
+    description: |
+      Generate telemetry packets containing system state and diagnostics.
+      Assembles flight parameters, sensor readings, and status into packet format.
+      Applies data compression if required by communication bandwidth.
+      Implements telemetry packet formatting per protocol standard (MAVLink, etc).
+    criticality: TBD
+    parent: HLF-007
+
+  - id: LLF-HLF-007-02
+    name: "Transmit Telemetry Data"
+    description: |
+      Transmit telemetry packets to ground control station.
+      Manages serial/wireless communication interface.
+      Implements packet queuing and prioritization.
+      Monitors transmission success and handles retransmission if needed.
+    criticality: TBD
+    parent: HLF-007
+
+  - id: LLF-HLF-007-03
+    name: "Record Flight Log"
+    description: |
+      Record comprehensive flight data to onboard storage for post-flight analysis.
+      Implements ring buffer or file-based logging to storage media.
+      Records flight parameters at high rate (typically 10-100 Hz).
+      Logs all system events and state changes.
+    criticality: TBD
+    parent: HLF-007
+
+  - id: LLF-HLF-007-04
+    name: "Adapt Telemetry Rate"
+    description: |
+      Adapt telemetry transmission rate based on communication link quality.
+      Monitors link quality metrics (signal strength, bit error rate).
+      Reduces telemetry rate when link quality degrades.
+      Restores telemetry rate when link quality improves.
+    criticality: TBD
+    parent: HLF-007
+
+  - id: LLF-HLF-007-05
+    name: "Format Status Data"
+    description: |
+      Format status data for human interpretation and display.
+      Converts raw parameter values to user-friendly units and formats.
+      Provides status summaries and health indicators.
+      Formats status messages for operator console display.
+    criticality: TBD
+    parent: HLF-007
+
+# ============================================================================
+# HLF-008: Provide Health Monitoring
+# ============================================================================
+health_monitoring_functions:
+
+  - id: LLF-HLF-008-01
+    name: "Monitor Sensor Health"
+    description: |
+      Monitor validity and accuracy of sensor measurements.
+      Checks sensor output ranges and rates for anomalies.
+      Detects sensor failures through statistical analysis.
+      Flags invalid sensors and triggers redundancy switching if available.
+    criticality: TBD
+    parent: HLF-008
+
+  - id: LLF-HLF-008-02
+    name: "Monitor Component Performance"
+    description: |
+      Monitor performance of hardware and software components.
+      Tracks processor load and memory usage.
+      Monitors communication link performance and latency.
+      Detects performance degradation and anomalies.
+    criticality: TBD
+    parent: HLF-008
+
+  - id: LLF-HLF-008-03
+    name: "Detect Failures"
+    description: |
+      Detect system failures and anomalous conditions.
+      Implements failure detection algorithms for critical systems.
+      Monitors for single-point failures and fault combinations.
+      Generates failure alerts and diagnostics.
+    criticality: TBD
+    parent: HLF-008
+
+  - id: LLF-HLF-008-04
+    name: "Isolate Failures"
+    description: |
+      Isolate failed components to prevent cascading failures.
+      Implements isolation logic to disable faulty subsystems.
+      Provides failure identification and location information.
+      Triggers failover procedures when applicable.
+    criticality: TBD
+    parent: HLF-008
+
+  - id: LLF-HLF-008-05
+    name: "Log Faults"
+    description: |
+      Log all detected faults and failures with timestamp and context.
+      Maintains fault history for analysis and maintenance.
+      Implements circular buffer to preserve most recent faults.
+      Provides fault data for download and analysis by maintenance.
+    criticality: TBD
+    parent: HLF-008
+
+  - id: LLF-HLF-008-06
+    name: "Collect Diagnostic Data"
+    description: |
+      Collect diagnostic data for troubleshooting and analysis.
+      Records system parameters during fault conditions.
+      Implements snapshot mechanism to capture state at fault time.
+      Provides diagnostic tools for field troubleshooting.
+    criticality: TBD
+    parent: HLF-008
+
+# ============================================================================
+# HLF-009: Provide Emergency & Failsafe Management
+# ============================================================================
+failsafe_functions:
+
+  - id: LLF-HLF-009-01
+    name: "Manage Redundant Sensors"
+    description: |
+      Manage redundant sensor systems and switching logic.
+      Maintains primary and backup sensor data streams.
+      Implements sensor selection based on validity and health.
+      Provides seamless switching between redundant sensors.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-02
+    name: "Execute Voting and Consensus Algorithms"
+    description: |
+      Implement voting or consensus algorithms for redundant measurements.
+      Processes multiple sensor outputs to detect and mitigate faults.
+      Uses majority voting or weighted averaging for critical parameters.
+      Provides robust state estimates despite sensor failures.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-03
+    name: "Detect Failover Conditions"
+    description: |
+      Detect when failover of redundant systems is required.
+      Monitors primary system health and performance.
+      Triggers failover when primary system failure is detected.
+      Implements holdover logic to avoid nuisance failovers.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-04
+    name: "Execute Failover"
+    description: |
+      Execute automatic switchover to backup systems.
+      Implements seamless switchover without interrupting flight.
+      Provides transient error handling during switchover.
+      Tracks failover events for diagnosis and maintenance.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-05
+    name: "Track Redundancy Status"
+    description: |
+      Track status of redundant systems and failover capability.
+      Maintains knowledge of which redundant systems are available.
+      Alerts operator if redundancy is compromised.
+      Restricts flight operations if critical redundancy is lost.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-06
+    name: "Transition to Safe Mode"
+    description: |
+      Transition to safe state when critical failure is detected.
+      Implements automatic mode change to stabilized or manual control.
+      Initiates return-to-launch or landing procedures.
+      Provides operator control if safe mode activated during flight.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-07
+    name: "Execute Return-to-Launch Failsafe"
+    description: |
+      Automatically initiate return-to-launch upon failsafe trigger.
+      Saves safe launch/home point coordinates during system initialization.
+      Navigates back to home point with altitude clearance.
+      Transitions to landing after reaching home point.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-08
+    name: "Execute Automatic Landing Failsafe"
+    description: |
+      Automatically initiate landing when failsafe conditions are met.
+      Implements controlled descent to safe landing.
+      Monitors for ground contact and completes landing sequence.
+      Implements engine cutoff and control lockout after landing.
+    criticality: TBD
+    parent: HLF-009
+
+  - id: LLF-HLF-009-09
+    name: "Cut Off Engine on Critical Failure"
+    description: |
+      Immediately cut engine power when critical failure is detected.
+      Implements hardware watchdog trigger or software command.
+      Prevents uncontrolled flight after catastrophic failures.
+      Provides deterministic safe state for emergency situations.
+    criticality: TBD
+    parent: HLF-009
+
+# ============================================================================
+# HLF-010: Provide Remote Control
+# ============================================================================
+remote_control_functions:
+
+  - id: LLF-HLF-010-01
+    name: "Receive Commands"
+    description: |
+      Receive incoming command packets from ground control station.
+      Implements serial/wireless receiver for command data stream.
+      Maintains command buffer and handles incoming data stream.
+      Detects command packet boundaries and validates packet format.
+    criticality: TBD
+    parent: HLF-010
+
+  - id: LLF-HLF-010-02
+    name: "Parse and Validate Commands"
+    description: |
+      Parse received command packets and validate command authenticity.
+      Extracts command type, parameters, and checksums from packet.
+      Validates command checksum or digital signature if implemented.
+      Rejects invalid or corrupted commands.
+    criticality: TBD
+    parent: HLF-010
+
+  - id: LLF-HLF-010-03
+    name: "Process Manual Control Inputs"
+    description: |
+      Process manual pilot control inputs (pitch, roll, yaw, throttle).
+      Converts received control values to normalized control commands.
+      Applies command rate limiting to prevent abrupt control changes.
+      Provides control commands to flight control function.
+    criticality: TBD
+    parent: HLF-010
+
+  - id: LLF-HLF-010-04
+    name: "Process Mission Uploads"
+    description: |
+      Receive and process mission/flight plan uploads from ground station.
+      Parses mission file containing waypoints and mission parameters.
+      Validates mission feasibility against aircraft capabilities.
+      Stores mission to onboard storage for autonomous execution.
+    criticality: TBD
+    parent: HLF-010
+
+  - id: LLF-HLF-010-05
+    name: "Execute Mode Change Commands"
+    description: |
+      Execute flight mode change commands (manual, stabilized, autopilot).
+      Transitions between flight control modes as commanded.
+      Implements mode transition safety checks and inhibits.
+      Provides mode confirmation to operator.
+    criticality: TBD
+    parent: HLF-010
+
+  - id: LLF-HLF-010-06
+    name: "Detect Command Timeout"
+    description: |
+      Detect loss of command communication link.
+      Monitors for timeout in command reception (typically 1-5 seconds).
+      Triggers failsafe procedures when timeout is exceeded.
+      Provides operator with communication loss indication.
+    criticality: TBD
+    parent: HLF-010
+
+  - id: LLF-HLF-010-07
+    name: "Generate Command Acknowledgments"
+    description: |
+      Generate and transmit acknowledgment of received commands.
+      Sends confirmation message back to ground control station.
+      Includes command echo for verification by operator.
+      Supports bidirectional command handshake protocol.
+    criticality: TBD
+    parent: HLF-010
+
+  - id: LLF-HLF-010-08
+    name: "Process Emergency Commands"
+    description: |
+      Process high-priority emergency commands from operator.
+      Implements fast path for emergency commands (e.g., kill switch, RTL).
+      Bypasses normal command validation for emergency safety.
+      Provides immediate action upon emergency command receipt.
+    criticality: TBD
+    parent: HLF-010
+
+# ============================================================================
+# HLF-011: Provide Aircraft Information Broadcasting
+# ============================================================================
+broadcasting_functions:
+
+  - id: LLF-HLF-011-01
+    name: "Broadcast Aircraft Identity"
+    description: |
+      Broadcast aircraft identification and registration information.
+      Transmits aircraft ID, registration number, or ICAO address.
+      Implements ADS-B-equivalent broadcasting or custom protocols.
+      Provides sufficient identification for airspace tracking systems.
+    criticality: TBD
+    parent: HLF-011
+
+  - id: LLF-HLF-011-02
+    name: "Broadcast Position"
+    description: |
+      Broadcast current aircraft position to airspace participants.
+      Transmits latitude and longitude in ADS-B format or equivalent.
+      Updates position information at regular interval (typically 1 Hz).
+      Provides position accuracy information with broadcast.
+    criticality: TBD
+    parent: HLF-011
+
+  - id: LLF-HLF-011-03
+    name: "Broadcast Altitude"
+    description: |
+      Broadcast current aircraft altitude to airspace participants.
+      Transmits altitude above mean sea level in ADS-B format.
+      Updates altitude information at regular interval.
+      Provides altitude accuracy and source information.
+    criticality: TBD
+    parent: HLF-011
+
+  - id: LLF-HLF-011-04
+    name: "Broadcast Velocity"
+    description: |
+      Broadcast current aircraft velocity and heading to airspace participants.
+      Transmits ground speed and track angle in ADS-B format.
+      Provides velocity magnitude and direction information.
+      Updates velocity information at regular interval.
+    criticality: TBD
+    parent: HLF-011
+
+  - id: LLF-HLF-011-05
+    name: "Broadcast Status"
+    description: |
+      Broadcast aircraft operational status and emergency indicators.
+      Transmits alert status, emergency status, and special position identification.
+      Provides operator-settable status flags for emergency situations.
+      Integrates with ground systems for traffic awareness.
+    criticality: TBD
+    parent: HLF-011
+
+# ============================================================================
+# HLF-012: Provide Collision Avoidance
+# ============================================================================
+collision_avoidance_functions:
+
+  - id: LLF-HLF-012-01
+    name: "Detect and Track Obstacles"
+    description: |
+      Detect and track obstacles using onboard sensor systems.
+      Processes radar, lidar, or camera sensor data for obstacle detection.
+      Maintains track history of detected obstacles.
+      Estimates obstacle velocity and trajectory.
+    criticality: TBD
+    parent: HLF-012
+
+  - id: LLF-HLF-012-02
+    name: "Assess Collision Threats"
+    description: |
+      Assess collision risk from detected obstacles and aircraft.
+      Computes time-to-collision for detected threats.
+      Prioritizes threats by severity and criticality.
+      Generates alerts for imminent collision threats.
+    criticality: TBD
+    parent: HLF-012
+
+  - id: LLF-HLF-012-03
+    name: "Plan Evasive Maneuvers"
+    description: |
+      Plan and execute evasive maneuvers to avoid detected threats.
+      Computes collision avoidance trajectories.
+      Implements emergency maneuvers for high-threat situations.
+      Respects aircraft performance limits during evasion.
+    criticality: TBD
+    parent: HLF-012
+
+  - id: LLF-HLF-012-04
+    name: "Integrate Obstacle Avoidance with Navigation"
+    description: |
+      Integrate obstacle avoidance with mission navigation.
+      Modifies flight plan to avoid detected obstacles.
+      Maintains path continuity while avoiding hazards.
+      Transitions back to original flight plan after obstacle clearing.
+    criticality: TBD
+    parent: HLF-012
+
+end_of_document: true
