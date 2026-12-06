@@ -253,7 +253,7 @@ High-Level Functions:
   - HLF-002: Provide Navigation Solution
 
 Low-Level Functions:
-  - LLF-HLF-001-06: Execute Control Laws
+  - LLF-HLF-001-04: Control Throttle and Thrust
   - LLF-HLF-002-03: Fuse Navigation Sensor Data
 ```
 

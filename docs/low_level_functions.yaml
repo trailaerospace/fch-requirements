@@ -299,7 +299,7 @@ mission_functions:
     criticality: TBD
     parent: HLF-005
 
-- id: LLF-HLF-005-06
+  - id: LLF-HLF-005-06
     name: "Hold Position"
     description: |
       Maintain desired position through control adjustment.      
@@ -531,19 +531,9 @@ failsafe_functions:
     name: "Manage Redundant Sensors"
     description: |
       Manage redundant sensor systems and switching logic.
-      Maintains primary and backup sensor data streams.
+      Maintains primary and secondary sensor data streams.
       Implements sensor selection based on validity and health.
       Provides seamless switching between redundant sensors.
-    criticality: TBD
-    parent: HLF-009
-
-  - id: LLF-HLF-009-02
-    name: "Execute Voting and Consensus Algorithms"
-    description: |
-      Implement voting or consensus algorithms for redundant measurements.
-      Processes multiple sensor outputs to detect and mitigate faults.
-      Uses majority voting or weighted averaging for critical parameters.
-      Provides robust state estimates despite sensor failures.
     criticality: TBD
     parent: HLF-009
 
@@ -551,7 +541,7 @@ failsafe_functions:
     name: "Detect Failover Conditions"
     description: |
       Detect when failover of redundant systems is required.
-      Monitors primary system health and performance.
+      Monitors primary and secondary system health and performance.
       Triggers failover when primary system failure is detected.
       Implements holdover logic to avoid nuisance failovers.
     criticality: TBD
@@ -583,36 +573,13 @@ failsafe_functions:
       Transition to safe state when critical failure is detected.
       Implements automatic mode change to stabilized or manual control.
       Initiates return-to-launch or landing procedures.
-      Provides operator control if safe mode activated during flight.
-    criticality: TBD
-    parent: HLF-009
-
-  - id: LLF-HLF-009-07
-    name: "Execute Return-to-Launch Failsafe"
-    description: |
-      Automatically initiate return-to-launch upon failsafe trigger.
-      Saves safe launch/home point coordinates during system initialization.
-      Navigates back to home point with altitude clearance.
-      Transitions to landing after reaching home point.
-    criticality: TBD
-    parent: HLF-009
-
-  - id: LLF-HLF-009-08
-    name: "Execute Automatic Landing Failsafe"
-    description: |
-      Automatically initiate landing when failsafe conditions are met.
-      Implements controlled descent to safe landing.
-      Monitors for ground contact and completes landing sequence.
-      Implements engine cutoff and control lockout after landing.
     criticality: TBD
     parent: HLF-009
 
   - id: LLF-HLF-009-09
-    name: "Cut Off Engine on Critical Failure"
+    name: "Activate Flight Termination on Critical Failure"
     description: |
-      Immediately cut engine power when critical failure is detected.
-      Implements hardware watchdog trigger or software command.
-      Prevents uncontrolled flight after catastrophic failures.
+      Activate Flight Termination when critical failure is detected.      
       Provides deterministic safe state for emergency situations.
     criticality: TBD
     parent: HLF-009

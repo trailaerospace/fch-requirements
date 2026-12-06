@@ -22,9 +22,6 @@ high_level_functions:
       - LLF-HLF-001-02
       - LLF-HLF-001-03
       - LLF-HLF-001-04
-      - LLF-HLF-001-05
-      - LLF-HLF-001-06
-      - LLF-HLF-001-07
 
   - id: HLF-002
     name: "Provide Navigation Solution"
@@ -42,7 +39,6 @@ high_level_functions:
       - LLF-HLF-002-04
       - LLF-HLF-002-05
       - LLF-HLF-002-06
-      - LLF-HLF-002-07
 
   - id: HLF-003
     name: "Provide Power Distribution"
@@ -95,6 +91,7 @@ high_level_functions:
       - LLF-HLF-005-06
       - LLF-HLF-005-07
       - LLF-HLF-005-08
+      - LLF-HLF-005-09
 
   - id: HLF-006
     name: "Provide Payload Management"
@@ -156,13 +153,10 @@ high_level_functions:
     criticality: TBD
     children:
       - LLF-HLF-009-01
-      - LLF-HLF-009-02
       - LLF-HLF-009-03
       - LLF-HLF-009-04
       - LLF-HLF-009-05
       - LLF-HLF-009-06
-      - LLF-HLF-009-07
-      - LLF-HLF-009-08
       - LLF-HLF-009-09
 
   - id: HLF-010
@@ -218,8 +212,7 @@ high_level_functions:
 # ========== FUNCTION ANALYSIS ==========
 
 function_coverage_analysis:
-  total_core_functions: 11
-  total_optional_functions: 2
+  total_core_functions: 12
 
   functional_domains_covered:
     - Flight Control: "HLF-001 (Stability & Control)"
@@ -229,19 +222,11 @@ function_coverage_analysis:
     - Autonomy: "HLF-005 (Mission Management)"
     - Payload Integration: "HLF-006 (Payload Management)"
     - Communication/Telemetry: "HLF-007 (Health and Status Reporting), HLF-010 (Remote Control)"
-    - System Reliability: "HLF-008 (Health Monitoring), HLF-009 (Redundancy), HLF-012 (Emergency & Failsafe)"
-    - Regulatory/Airspace: "HLF-011 (Aircraft Information Broadcasting), HLF-013 (Collision Avoidance)"
-
-  potentially_missing_functions:
-    - Sense-and-Avoid: "Covered under optional HLF-013 and partially HLF-004"
-    - Emergency Management: "Covered under optional HLF-012"
-    - Autonomous Flight Capabilities: "Covered under HLF-005 (Mission Management)"
-    - Communication Management: "Covered under HLF-007 and HLF-010"
+    - System Safety: "HLF-008 (Health Monitoring), HLF-009 (Emergency & Failsafe Management), HLF-012 (Collision Avoidance)"
+    - Regulatory/Airspace: "HLF-011 (Aircraft Information Broadcasting)"
 
 decomposition_notes: |
-  Each high-level function (L0) will be decomposed into:
-  - Subsystem-level functions (L1) representing major capabilities
-  - Component-level functions (L2) representing specific software modules/tasks
+  Each high-level function (L0) will be decomposed into low-level functions (L1) representing major capabilities.
 
   Example decomposition for HLF-001 (Provide Stability & Control):
     - L1-FC-001: Pitch Control
