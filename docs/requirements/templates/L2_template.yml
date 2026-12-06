@@ -1,0 +1,58 @@
+id: L2-FCH-XXXX
+title: "[Replace with hardware design-level requirement title]"
+statement: |
+  [Detailed hardware specification that is directly implementable.
+   Be specific: component types, datasheets, tolerances, test conditions.
+   Example: The primary 5V regulator shall be a TPS5130-25mA with output
+   voltage of 5V ±5% at 25mA minimum load and 1A maximum load.]
+
+priority: HIGH
+status: DRAFT
+owner: "[engineer@trailaerospace.com]"
+
+parent_requirement: L1-FCH-XXXX
+subsystem: "[PSU|THM|STR|ELM|BRD]"
+
+implementation_refs:
+  - type: schematic
+    path: "[path/to/schematic.sch]"
+    section: "[Sheet name or area]"
+  - type: component_datasheet
+    path: "[path/to/datasheet.pdf]"
+    page: "[page number if applicable]"
+  - type: layout
+    path: "[path/to/layout.kicad_pcb]"
+    region: "[component area]"
+
+test_refs:
+  - "[Test procedure name or file path]"
+  - "[Simulation file name]"
+
+rationale: |
+  [Engineering justification for this design choice.
+   Why this component? Why these tolerances?
+   What constraints or trade-offs apply?]
+
+acceptance_criteria: |
+  [Objective, measurable criteria.
+   How will the design be verified in lab or through simulation?
+   Include specific measurement procedures or test references.]
+
+implementation_notes: |
+  [Design considerations for the implementer.
+   Thermal management notes? Signal integrity concerns?
+   Layout constraints? Component availability?]
+
+related_requirements:
+  - L1-FCH-XXXX  # Parent
+  - "[Other L2 requirements that must be satisfied together]"
+
+verification_method: TEST
+verification_procedure: |
+  [Detailed verification steps or reference to test procedure.
+   How will acceptance criteria be objectively verified?]
+
+change_history:
+  - date: 2024-01-20
+    author: "[author@trailaerospace.com]"
+    change: "Initial draft"

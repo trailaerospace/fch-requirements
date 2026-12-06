@@ -1,0 +1,50 @@
+id: CR-YYYY-NNN
+title: "[Concise title of the change]"
+requirement_id: L2-FCH-XXXX
+date_submitted: 2024-01-20
+submitted_by: "[engineer@trailaerospace.com]"
+
+issue: |
+  [Describe the problem or question.
+
+   Example:
+   The requirement specifies TPS5130 regulator with ±5% output tolerance.
+   However, TPS5130 datasheet (page 3, Table 1) shows ±7% typical tolerance
+   across temperature range. This creates a gap between requirement and
+   achievable component specification.]
+
+proposed_change: |
+  [What specifically should change in the requirement?
+
+   Example:
+   Change L2-FCH-PSU-0015 output tolerance from ±5% to ±7%, OR
+   Change component selection to TPS7130 (which meets ±5% spec).]
+
+impact_assessment: |
+  [What is the impact of this change?
+
+   - Design impact: [Brief description]
+   - Cost impact: [Component cost difference?]
+   - Schedule impact: [Affects any critical path?]
+   - Test impact: [New test procedures needed?]]
+
+supporting_evidence: |
+  [Attach or reference evidence supporting this change request.
+   - Datasheet excerpts
+   - Component availability research
+   - Simulation results
+   - Test data]
+
+alternatives_considered: |
+  [What other options were evaluated?
+   Why is the proposed change the best option?]
+
+status: OPEN
+assigned_to: "[systems-engineer@trailaerospace.com]"
+
+review_notes: |
+  [Filled in during review process]
+
+approval_date:
+approved_by:
+disposition: "[APPROVED|REJECTED|DEFERRED]"

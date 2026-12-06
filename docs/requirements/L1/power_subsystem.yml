@@ -1,0 +1,42 @@
+id: L1-FCH-PWR-0001
+title: Power subsystem shall supply regulated voltages for all FCH subsystems
+statement: |
+  The FCH power subsystem shall provide regulated DC power to all onboard subsystems with
+  the following distribution:
+  - Primary 5V supply: for microcontroller and primary digital logic
+  - Secondary 3.3V supply: for sensor interfaces and auxiliary circuits
+  - Auxiliary 12V supply: for high-power actuator drivers
+
+  All outputs shall maintain regulation within ±5% under full load variation and
+  across the entire operating temperature range (-20°C to +60°C).
+
+priority: HIGH
+status: APPROVED
+owner: systems-engineering@trailaerospace.com
+
+parent_requirement: L0-FCH-OPS-0001
+implementation_subsystem: PSU
+
+rationale: |
+  Reliable, well-regulated power is fundamental to FCH operation. Each voltage rail serves
+  a distinct functional area: primary 5V for core processor, 3.3V for sensors (lower power,
+  noise-sensitive), 12V for high-current output drivers. Tight regulation (±5%) ensures
+  processor stability and sensor accuracy across all operating conditions.
+
+acceptance_criteria: |
+  - Bench testing demonstrates <±5% voltage deviation under 10% to 100% load
+  - Temperature chamber testing from -20°C to +60°C shows regulation maintained
+  - Load transient testing shows <500µs recovery to ±5% band
+
+related_requirements:
+  - L0-FCH-OPS-0001  # Parent requirement
+  - L2-FCH-PWR-0010  # 5V regulator specification
+  - L2-FCH-PWR-0020  # 3.3V regulator specification
+  - L2-FCH-PWR-0030  # 12V regulator specification
+
+verification_method: TEST
+
+change_history:
+  - date: 2024-01-20
+    author: systems-engineering@trailaerospace.com
+    change: "Initial approved version"

@@ -1,0 +1,75 @@
+id: L2-FCH-THM-0010
+title: Thermal design shall limit component junction temperatures to maximum ratings
+statement: |
+  The FCH thermal design shall ensure that all active components (microcontroller,
+  power regulators, amplifiers) remain within manufacturer maximum junction temperature
+  ratings across the full operating environment:
+  - Ambient temperature range: -20°C to +60°C
+  - Maximum microcontroller junction temperature: 85°C
+  - Maximum regulator junction temperature: 125°C
+  - Convective cooling via copper substrate direct to airframe (no forced air assumed)
+  - Thermal conductivity path from power regulators to board thermal plane minimum 2 W/mK
+
+priority: HIGH
+status: APPROVED
+owner: systems-engineering@trailaerospace.com
+
+parent_requirement: L1-FCH-THM-0001
+subsystem: THM
+
+implementation_refs:
+  - type: layout
+    path: layouts/fch_thermal_planes.kicad_pcb
+    region: "Inner layers 2-3 (thermal distribution)"
+  - type: analysis
+    path: thermal_analysis/fcb_junction_temperature_model.xlsx
+  - type: material_spec
+    path: materials/copper_substrate_thermal_spec.pdf
+
+test_refs:
+  - test_procedures/thermal_chamber_temperature_mapping.md
+  - test_procedures/infrared_thermography_junction_verification.md
+
+rationale: |
+  Component reliability is exponentially dependent on junction temperature; every 10°C
+  above maximum rating can reduce component lifetime by 50%. The 85°C microcontroller
+  limit leaves 15°C margin from the typical 100°C absolute maximum, allowing for
+  measurement uncertainty and environmental variations. The 2 W/mK thermal path
+  requirement ensures efficient heat transfer from power regulators (highest dissipation)
+  to the aircraft structure where they can radiate/convect to ambient.
+
+acceptance_criteria: |
+  - Thermal FEA simulation predicts max junction temp <85°C for microcontroller
+  - Thermal FEA simulation predicts max junction temp <125°C for regulators
+  - Junction temperatures validated via infrared thermography on prototype at +60°C ambient
+  - Thermal plane copper trace continuity verified via continuity testing
+  - Copper thermal plane resistance <0.5 Ω from regulator to airframe attachment point
+
+implementation_notes: |
+  - Microcontroller placed in center of thermal plane for even heat distribution
+  - Power resistors (shunt resistors for current sensing) placed on power distribution layer
+  - Avoid thermal vias under large digital switching signals (ground bounce)
+  - Use 0.3mm vias on 0.5mm grid for thermal paths from SMD pads to inner planes
+  - Consider adding thin thermal paste between bare PCB and airframe if direct contact
+
+related_requirements:
+  - L1-FCH-THM-0001  # Parent: overall thermal management
+  - L2-FCH-BRD-0010  # PCB material (FR4 vs polyimide affects thermal conductivity)
+  - L2-FCH-BRD-0050  # Layer stackup specification
+
+verification_method: ANALYSIS
+verification_procedure: |
+  1. Develop thermal FEA model of PCB assembly
+  2. Apply boundary conditions: 60°C ambient, component power dissipation from worst-case operation
+  3. Solve steady-state thermal distribution
+  4. Extract maximum junction temperatures at each component
+  5. Build prototype, place thermocouples near high-power components
+  6. Test in thermal chamber at +60°C ambient with full load
+  7. Measure junction temperatures via infrared camera
+  8. Compare measured vs. simulated, refine model if needed
+  9. Validate thermal plane conductivity per design specification
+
+change_history:
+  - date: 2024-01-20
+    author: systems-engineering@trailaerospace.com
+    change: "Initial approved version"

@@ -1,0 +1,28 @@
+id: L0-FCH-XXXX
+title: "[Replace with mission-level requirement title]"
+statement: |
+  [High-level mission or product objective.
+   Focus on WHAT the system must do, not HOW.
+   Example: The Flight Control Hardware shall operate reliably in unmanned aerial vehicle applications
+   with altitude ranges from sea level to 10,000 feet.]
+
+priority: HIGH
+status: DRAFT
+owner: "[engineer@trailaerospace.com]"
+
+rationale: |
+  [Explain WHY this requirement exists.
+   What problem does it solve?
+   What mission need drives it?]
+
+acceptance_criteria: |
+  [How will we know this requirement is satisfied?
+   What measurable criteria must be met?]
+
+related_requirements:
+  - "[Related L0 or L1 requirement IDs]"
+
+change_history:
+  - date: 2024-01-20
+    author: "[author@trailaerospace.com]"
+    change: "Initial draft"
