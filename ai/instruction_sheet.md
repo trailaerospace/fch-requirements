@@ -178,7 +178,98 @@ This repository includes prompt kits in `ai/prompt_kits/` for common tasks:
 4. Human reviews, refines, and approves
 5. File is added to repo with proper naming and structure
 
+## Architecture Decision Records (ADRs)
+
+ADRs document major architectural decisions for the FCH project, including context, alternatives considered, and consequences. Use ADRs to capture design trade-offs and ensure decisions are traceable.
+
+### ADR Structure
+
+Each ADR follows a standard template in `docs/architecture/adr/`:
+
+- **Title**: Clear, specific decision (not broad topics)
+- **Status**: Proposed, Accepted, Superseded, or Rejected
+- **Context**: Problem statement, key requirements, constraints
+- **Decision**: What was chosen and why
+- **Alternatives**: 2-3 options considered with pros/cons
+- **Consequences**: Positive, negative, and neutral impacts
+- **Related Requirements**: Links to L0/L1/L2 requirements affected
+- **References**: External documentation, standards, links
+
+### ADR Naming
+
+Format: `adr-NNN-title-in-kebab-case.md`
+
+Example: `adr-001-control-law-architecture.md`
+
+### When to Write an ADR
+
+Create an ADR for:
+- Major subsystem architecture decisions
+- Technology or platform choices (hardware, software frameworks, protocols)
+- Significant design trade-offs affecting multiple components
+- System integration strategies
+- Deployment or operational configurations
+
+**Do not** create ADRs for:
+- Individual requirement specifications (use L0/L1/L2 requirements instead)
+- Bug fixes or minor implementation details
+- Temporary workarounds or one-off decisions
+
+### ADR Best Practices for AI Agents
+
+✅ **DO**:
+- Link ADRs to affected high-level functions (HLF) and low-level functions (LLF)
+- Reference specific L0/L1/L2 requirements that motivated the decision
+- Document 2-3 realistic alternatives with honest trade-off analysis
+- Clearly state positive and negative consequences
+- Include implementation considerations and migration path if replacing an older decision
+- Use concrete examples where possible
+
+❌ **DON'T**:
+- Create ADRs for minor design choices without system-wide impact
+- Omit alternatives or present only strawman options
+- Leave consequences vague ("easier to maintain") without specifics
+- Forget to link to requirements and related ADRs
+- Write ADRs for decisions that belong in L2 requirements (component-level details)
+
+### ADR Workflow
+
+1. **Draft**: Create ADR in Proposed status during design exploration
+2. **Discuss**: Share with architecture review team and stakeholders
+3. **Revise**: Incorporate feedback and refine decision
+4. **Decide**: Change status to Accepted or Rejected
+5. **Implement**: Build according to accepted ADR
+6. **Supersede**: Link to new ADR if decision changes later
+
+### Mapping ADRs to Functions
+
+Each ADR should identify which subsystem functions it affects:
+
+```yaml
+## Affected Functions
+
+High-Level Functions:
+  - HLF-001: Provide Stability & Control
+  - HLF-002: Provide Navigation Solution
+
+Low-Level Functions:
+  - LLF-HLF-001-06: Execute Control Laws
+  - LLF-HLF-002-03: Fuse Navigation Sensor Data
+```
+
 ## Common Pitfalls and How to Avoid
+
+| Pitfall | Example | Fix |
+|---------|---------|-----|
+| Ambiguous requirement | "Output shall be stable" | "Output voltage shall vary <±5% under 100mA load step" |
+| Over-specification | "Use TPS5130-25mA regulator" | "Output regulator shall provide 5V ±5% at 25mA min load" |
+| Missing traceability | Orphaned L2 requirement | Link to parent L1 and grandparent L0 in `related_requirements` |
+| Circular dependencies | L2-A requires L2-B, L2-B requires L2-A | Restructure to establish clear hierarchy |
+| Unmeasurable criteria | "Acceptable performance" | "Efficiency >90% at 50% load, measured per IEC 60146-6" |
+| Missing verification | Requirement with no `test_refs` or `verification_method` | Add acceptance criteria and choose TEST, ANALYSIS, INSPECTION, or REVIEW |
+| ADR without context | "We use ADR as the architecture" | Explain the problem motivating the decision and why this solution was chosen over alternatives |
+| ADR too broad | "Overall system architecture" | Focus on a specific decision; use multiple ADRs for different concerns |
+| Stale ADR | ADR marked Accepted but implementation diverged | Update status to Superseded and reference newer ADR |
 
 | Pitfall | Example | Fix |
 |---------|---------|-----|
