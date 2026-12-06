@@ -24,9 +24,7 @@ This repository manages product requirements for Flight Control Hardware (FCH) f
 │   │   ├── L0/           # Mission/product-level requirements
 │   │   ├── L1/           # System-level requirements  
 │   │   ├── L2/           # Hardware design-level requirements
-│   │   ├── templates/    # Authoring templates
-│   │   ├── backlog/      # Open questions and future items
-│   │   ├── changes/      # Change requests and approvals
+│   │   ├── templates/    # Requirement and change request templates
 │   │   ├── glossary.md   # Domain terminology
 │   │   └── taxonomy.md   # Requirement classification
 │   ├── architecture/     # Context diagrams, block diagrams, ADRs

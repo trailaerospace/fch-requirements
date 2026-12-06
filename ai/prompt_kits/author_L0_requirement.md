@@ -25,30 +25,37 @@ Write an L0 (mission-level) requirement for Flight Control Hardware with the fol
 **Constraints/Assumptions**:
 [Any known limitations or design constraints]
 
-Use the following structure:
+Use the structure in docs/requirements/templates/requirement.template.yaml, as one list entry
+(starting with "- id:") to append to docs/requirements/L0/L0-FCH-SYSTEM.yaml:
 
-id: L0-FCH-SUBSYS-NNNN
-title: [One-line mission objective]
-statement: |
-  [High-level mission requirement.
-   Focus on WHAT the system must do, not HOW.
-   Include measurable objectives where possible.]
+- id: L0-FCH-<TOPIC>-NNNN
+  version: 0.1.0
+  status: proposed
+  priority: [Must | Should | Could]
+  tier: L0
+  title: [One-line mission objective]
+  domain: FCH
+  topic: [e.g. OPS, PWR, CRT]
+  rationale: [Why is this requirement important for the mission?]
+  statement: >-
+    [High-level mission requirement. Focus on WHAT the system must do, not HOW.
+     Include measurable objectives where possible.]
+  acceptance_criteria:
+    - Given ..., when ..., then ... (measurable)
+  verify_method: [Test | Analysis | Inspection | Demonstration]
+  parent_ids: []
+  interfaces: []
+  constraints: []
+  assumptions: []
+  dependencies: []
+  test_refs: []
+  owner: [My name/email]
+  created_on: "YYYY-MM-DD"
+  modified_on: "YYYY-MM-DD"
+  notes: []
+  tags: []
 
-priority: [HIGH | MEDIUM | LOW]
-status: DRAFT
-owner: [My name/email]
-
-rationale: |
-  [Why is this requirement important for the mission?
-   What problem does it solve?]
-
-acceptance_criteria: |
-  [How will we know the mission objective is satisfied?]
-
-related_requirements:
-  - [Any parent or related requirements]
-
-Provide the complete YAML requirement ready to save.
+Provide the complete YAML entry ready to append to the L0 file.
 ```
 
 ## Example: Power Supply L0 Requirement
@@ -63,31 +70,39 @@ Provide the complete YAML requirement ready to save.
 **Claude Output** (what you should expect):
 
 ```yaml
-id: L0-FCH-PWR-0001
-title: Power subsystem shall provide reliable energy for autonomous flight operations
-statement: |
-  The Flight Control Hardware power subsystem shall provide reliable energy distribution
-  to all onboard systems, maintaining nominal voltage regulation across the full operating
-  environment (sea level to 10,000 feet altitude, -20°C to +60°C ambient temperature,
-  11-14V battery input) throughout the mission duration (1-2 hour continuous flight operations).
-
-priority: HIGH
-status: DRAFT
-owner: your-name@trailaerospace.com
-
-rationale: |
-  Reliable power delivery is fundamental to autonomous flight control. Voltage sags, spikes,
-  or dropouts can cause processor resets, sensor errors, or uncontrolled flight behavior,
-  compromising mission success and safety. Temperature and altitude variations are inherent
-  to UAV operations and must not degrade power regulation.
-
-acceptance_criteria: |
-  - System demonstrates stable operation across full temperature and altitude ranges
-  - No processor resets or brownout events during 1-hour continuous flight test
-  - Voltage regulation maintained within specification across full battery state-of-charge
-  - System survives rapid thermal transients (ground to flight temperature changes)
-
-related_requirements: []
+- id: L0-FCH-PWR-0001
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: Power subsystem provides reliable energy for autonomous flight operations
+  domain: FCH
+  topic: PWR
+  rationale: >-
+    Reliable power delivery is fundamental to autonomous flight control. Voltage sags, spikes,
+    or dropouts can cause processor resets, sensor errors, or uncontrolled flight behavior,
+    compromising mission success and safety.
+  statement: >-
+    The Flight Control Hardware power subsystem shall provide regulated power to all onboard
+    systems across the full operating environment (sea level to 10,000 feet altitude, -20°C to
+    +60°C ambient temperature, 11-14V battery input) throughout a 1-2 hour continuous flight.
+  acceptance_criteria:
+    - Given the full temperature and altitude range, when the system is operated for 1 hour
+      continuously, then no processor resets or brownout events occur.
+    - Given any battery state of charge between 11 V and 14 V, when the system is operated,
+      then voltage regulation stays within specification.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints: []
+  assumptions: []
+  dependencies: []
+  test_refs: []
+  owner: your-name@trailaerospace.com
+  created_on: "2026-01-01"
+  modified_on: "2026-01-01"
+  notes: []
+  tags: [power]
 ```
 
 ## Tips for Better Requirements
@@ -124,7 +139,7 @@ After Claude generates the requirement:
 2. **Adjust acceptance criteria**: Make them objective and testable
 3. **Review with team**: Do they agree with the requirement?
 4. **Refine rationale**: Will future engineers understand why this matters?
-5. **Save and version**: Add to `L0/` directory with descriptive filename
+5. **Save and version**: Append the entry to `docs/requirements/L0/L0-FCH-SYSTEM.yaml` (always use the `.yaml` extension)
 
 ## Next Steps
 

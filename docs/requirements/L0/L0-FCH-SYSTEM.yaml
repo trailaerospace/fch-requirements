@@ -1,0 +1,1435 @@
+# L0 system-level requirements for Flight Control Hardware (FCH) - certification (CAR Standard 922)
+# List of requirement objects (no '---'). Structure: docs/requirements/templates/requirement.template.yaml
+# Operations covered: CAR 901.87(a) small and medium RPA (BVLOS), CAR 901.69(g) and 901.69(h) (medium RPA, VLOS).
+# Source: CAR Standard 922 (docs/reference_information/car_901_and_standard_922.md); means of compliance: AC 922-001 Issue 02.
+# Applicable operations are given by the op-* tags: op-901.87a-small, op-901.87a-medium, op-901.69g, op-901.69h.
+- id: L0-FCH-CRT-0001
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "RPAS indicates RPA lateral position to the pilot within +/-10 m in controlled airspace"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Operations in controlled airspace rely on the pilot giving air traffic control and other
+    airspace users accurate position reports (CAR 901.71, 901.72). The Standard sets a minimum
+    accuracy so that other users are correctly informed of any hazard the RPA may pose.
+  statement: >-
+    The RPAS shall indicate the lateral position of the remotely piloted aircraft (RPA) to the pilot
+    with an accuracy of at least +/-10 m while the RPA operates within controlled airspace.
+  acceptance_criteria:
+    - >-
+      Given the RPA operating within controlled airspace in the intended operational space
+      (including degraded navigation modes), when the lateral position indicated to the pilot is
+      compared with a reference position, then the indicated position error is not greater than 10
+      m.
+    - >-
+      Given the position error budget (terrain masking and multipath, atmospheric, satellite
+      geometry), when it is reviewed, then it supports a 10 m lateral accuracy across the intended
+      operational space.
+    - >-
+      Given the RPAS operating manual, when its limitations section is inspected, then the lateral
+      position accuracy is stated.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.04(1)
+    - >-
+      Applicable operation: CAR 901.69(h) - medium RPA, VLOS in controlled airspace
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0002"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.2(2), 4.2(4)
+    - >-
+      Related functions: HLF-002, HLF-004 (see docs/high_level_functions.yaml)
+    - >-
+      The Standard states the accuracy ('at least +/- 10 m') without a statistical confidence level;
+      AC 922-001 4.2(4) describes accuracy as probabilistic. Confidence level (e.g. 95 %) to be
+      agreed in the compliance plan.
+    - >-
+      Allocation to the FCH vs. external GNSS/navigation hardware to be decided at L1.
+  tags: ["certification", "regulatory", "standard-922", "op-901.69h"]
+- id: L0-FCH-CRT-0002
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "RPAS indicates RPA altitude to the pilot within +/-16 m in controlled airspace"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Same intent as L0-FCH-CRT-0001 for the vertical dimension: air traffic control and other
+    airspace users must be able to rely on RPA altitude reports.
+  statement: >-
+    The RPAS shall indicate the altitude of the remotely piloted aircraft (RPA) to the pilot with an
+    accuracy of at least +/-16 m while the RPA operates within controlled airspace.
+  acceptance_criteria:
+    - >-
+      Given the RPA operating within controlled airspace in the intended operational space
+      (including degraded navigation modes), when the altitude indicated to the pilot is compared
+      with a reference altitude, then the indicated altitude error is not greater than 16 m.
+    - >-
+      Given the altitude reference datum (e.g. WGS-84 ellipsoid, MSL, AGL), when the error budget is
+      reviewed, then the datum is defined and the differences between ground level, sea level and
+      geodetic datums are accounted for.
+    - >-
+      Given the RPAS operating manual, when its limitations section is inspected, then the altitude
+      accuracy is stated.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.04(2)
+    - >-
+      Applicable operation: CAR 901.69(h) - medium RPA, VLOS in controlled airspace
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0001"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.2(3), 4.2(4)
+    - >-
+      Related functions: HLF-002, HLF-004 (see docs/high_level_functions.yaml)
+    - >-
+      Confidence level and altitude datum are not defined by the Standard; to be agreed (see L0-FCH-
+      CRT-0001).
+  tags: ["certification", "regulatory", "standard-922", "op-901.69h"]
+- id: L0-FCH-CRT-0003
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "RPAS meets the kinetic-energy-based failure probability targets"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    A medium RPA (more than 25 kg) that contacts a person is expected to cause serious injury or
+    death, so operations close to uninvolved persons require demonstrated reliability that is
+    proportional to the energy the RPA can bring to bear.
+  statement: |-
+    The RPAS, including any configurable elements, considered separately and in relation to other systems, shall be designed and installed such that, taking operational limitations into account, the probability of each failure condition does not exceed the target in the table below for the column that corresponds to the maximum kinetic energy (KE) the RPA can attain.
+
+    Failure condition  | Reliability objective | P(x) RPA KE < 700 J | P(x) RPA KE < 34 kJ | P(x) RPA KE < 1084 kJ
+    Catastrophic       | Extremely Improbable  | 10^-4               | 10^-5               | 10^-6
+    Hazardous          | Extremely Remote      | 10^-3               | 10^-4               | 10^-5
+    Major              | Remote                | 10^-2               | 10^-3               | 10^-4
+    Minor              | Probable              | 10^-2               | 10^-2               | 10^-3
+    No safety effect   | No requirements       | -                   | -                   | -
+  acceptance_criteria:
+    - >-
+      Given the functional hazard assessment of the RPAS, when each failure condition is classified,
+      then every failure condition has a classification (Catastrophic, Hazardous, Major, Minor or No
+      safety effect).
+    - >-
+      Given the worst-case failure condition, when the maximum RPA kinetic energy is determined from
+      the maximum linear velocity at maximum operating mass (rotational and chemical energy
+      excluded), then the energy, the assumptions and the selected table column are documented.
+    - >-
+      Given the system safety assessment (e.g. SAE ARP4761: FHA, FMECA, FTA), when the probability
+      of each failure condition is evaluated, then it does not exceed the table value for its
+      classification and the selected column.
+    - >-
+      Given assumptions on operational limitations or procedures used in the assessment, when the
+      operating manual is inspected, then each such limitation or procedure is listed.
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(1)(a) and Table 1 of 922.07
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0004", "L0-FCH-CRT-0005", "L0-FCH-CRT-0006", "L0-FCH-CRT-0010"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.5(3), 4.5(4), Appendix B sections
+      3.0 and 4.0
+    - >-
+      Related functions: HLF-001, HLF-003, HLF-008, HLF-009 (see docs/high_level_functions.yaml)
+    - >-
+      Maximum RPA kinetic energy (and hence the table column) is TBD pending platform definition.
+    - >-
+      The Standard does not state the time basis for P(x) (per flight hour, per flight); define it
+      in the compliance plan.
+    - >-
+      AC 922-001 4.5(5) recommends functional development assurance levels by classification and
+      kinetic energy (e.g. Catastrophic: FDAL C below 1084 kJ, FDAL D/Tier 3 below 34 kJ; secondary
+      systems take the same level as the primary). This is not part of the Standard text; decide in
+      an ADR.
+    - >-
+      The source HTML table header of 922.07 Table 1 is malformed; the column mapping follows AC
+      922-001 Table B-2.
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0004
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Catastrophic failure conditions are extremely improbable"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    A catastrophic failure condition could result in one or more fatalities (AC 922-001 Table B-1).
+    The quantified target is the Catastrophic row of Table 1 of 922.07.
+  statement: >-
+    The RPAS shall be designed such that catastrophic failure conditions are shown to be extremely
+    improbable.
+  acceptance_criteria:
+    - >-
+      Given each catastrophic failure condition identified in the functional hazard assessment, when
+      its probability is calculated, then it does not exceed the Catastrophic row value of the
+      922.07 table for the applicable kinetic energy (10^-4, 10^-5 or 10^-6).
+    - >-
+      Given the system safety assessment, when it is reviewed, then the calculations and failure-
+      rate data sources are recorded.
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(1)(b)
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0003", "L0-FCH-CRT-0005"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.5(4), Appendix B section 3.0
+    - >-
+      Related functions: HLF-008, HLF-009 (see docs/high_level_functions.yaml)
+    - >-
+      Restates the Catastrophic row of L0-FCH-CRT-0003; kept separate to trace 922.07(1)(b)
+      individually.
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0005
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "No single failure results in a catastrophic failure condition"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Single-point failures cannot be credited with probability alone; the Standard requires
+    architectural protection so that a catastrophic outcome requires more than one failure.
+  statement: >-
+    The RPAS shall be designed such that no single failure results in a catastrophic failure
+    condition.
+  acceptance_criteria:
+    - >-
+      Given the FMEA/FMECA and fault tree analysis of the RPAS, when each single failure (including
+      common-cause failures and single-point hardware faults) is evaluated, then none results in a
+      catastrophic failure condition.
+    - >-
+      Given assumed independence or isolation between elements, when the design is reviewed, then
+      each assumption is documented and verified.
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(1)(b)
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0004"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.5(4), Appendix B section 5.0(4)(a)
+    - >-
+      Related functions: HLF-008, HLF-009 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0006
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Probability of severe injury to uninvolved persons is extremely remote"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Operations under CAR 901.69(g) take place within 30 m of persons who are not part of the
+    operation; the residual risk to those persons must be demonstrably low.
+  statement: >-
+    The RPAS shall be designed such that the probability of a failure condition resulting in severe
+    injury to persons not involved in the operation is shown to be extremely remote.
+  acceptance_criteria:
+    - >-
+      Given the failure conditions that can result in severe injury to persons not involved in the
+      operation, when their combined probability is evaluated, then it does not exceed the Hazardous
+      ('Extremely Remote') row value of the 922.07 table for the applicable kinetic energy (10^-3,
+      10^-4 or 10^-5).
+    - >-
+      Given a claim that an injury would be less than severe, when the claim is reviewed, then it is
+      supported by the severe-injury test methodology of AC 922-001 Appendix C or an equivalent
+      analysis.
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(1)(c)
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0003"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.5, Appendix B sections 3.0 and
+      4.0, Appendix C
+    - >-
+      Related functions: HLF-001, HLF-008, HLF-009 (see docs/high_level_functions.yaml)
+    - >-
+      Mapping of 'extremely remote' to the Hazardous row follows AC 922-001 Table B-1 and Appendix
+      B; the Standard text uses only the words 'extremely remote'.
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0007
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "RPA structures and components allow safe operation throughout the operational envelope"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Safety claims are valid only within the operational envelope the applicant declares; structures
+    and components (including the FCH installation) must be adequate for all of it.
+  statement: >-
+    The RPA structures and components shall be designed such that they allow safe operation of the
+    RPA throughout the entire operational envelope defined by the applicant.
+  acceptance_criteria:
+    - >-
+      Given the operational envelope defined in the notional CONOPS, when the operating manual is
+      inspected, then the envelope limits (speeds, loads, attitudes, temperature, altitude,
+      vibration) are stated.
+    - >-
+      Given structures and components (including the FCH and its mounting), when analysis and test
+      cover the whole envelope including limit loads and acceptable failures, then they remain
+      serviceable and safe at every point of the envelope.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(2)
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: []
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.5(2) (notional CONOPS)
+    - >-
+      Related functions: HLF-001 (see docs/high_level_functions.yaml)
+    - >-
+      Operational envelope is not yet defined for the platform (TBD). For FCH hardware it includes
+      the environmental conditions (temperature, altitude, vibration) once defined at L0.
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0008
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Crew alerting enables the remote crew to minimize hazards from unsafe system conditions"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    A condition that is detected but not communicated in time to take action cannot reduce the
+    hazard.
+  statement: >-
+    The systems, controls and associated monitoring and warning means used to alert the crew of
+    unsafe system operating conditions shall enable the remote crew to take action to minimize any
+    hazard resulting from the unsafe condition.
+  acceptance_criteria:
+    - >-
+      Given each unsafe system operating condition identified in the hazard assessment, when the
+      assessment is reviewed, then the condition has a defined alert to the remote crew and a
+      defined crew action to minimize the hazard.
+    - >-
+      Given each unsafe condition induced during ground and flight demonstration, when the alert is
+      presented, then the remote crew can complete the defined action in time to minimize the
+      hazard.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(3)(a)
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0009"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.5, 4.9(1) (crew alerting)
+    - >-
+      Related functions: HLF-004, HLF-007, HLF-008 (see docs/high_level_functions.yaml)
+    - >-
+      Time available to the crew for each condition is TBD (from the hazard assessment).
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0009
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Crew alerting is designed to minimize pilot errors that create additional hazards"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Misleading or confusing alerts can cause the pilot to take actions that make the situation
+    worse.
+  statement: >-
+    The systems, controls and associated monitoring and warning means used to alert the crew of
+    unsafe system operating conditions shall be designed to minimize RPAS pilot errors that could
+    create additional hazards.
+  acceptance_criteria:
+    - >-
+      Given the alerting design, when it is reviewed and evaluated with representative users, then
+      each alert is unambiguous and not misleading.
+    - >-
+      Given the pilot errors identified in the evaluation, when each is assessed, then none leads to
+      an additional hazard that is not mitigated.
+  verify_method: Inspection
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(3)(b)
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0008"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(3)
+    - >-
+      Related functions: HLF-004, HLF-008 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0010
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Non-safety-critical systems, equipment and payload do not adversely affect safety-critical systems"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Payload and auxiliary equipment are added and changed more often than flight-critical systems
+    and must not become a path for failures, interference or resource contention.
+  statement: >-
+    Non-safety-critical systems, equipment and payload shall not adversely affect any safety-
+    critical system of the RPAS.
+  acceptance_criteria:
+    - >-
+      Given the safety-critical and non-safety-critical systems of the RPAS, when the design is
+      reviewed, then each is identified and the interfaces between them are listed.
+    - >-
+      Given failure or misbehavior of a non-safety-critical system or payload (electrical, thermal,
+      EMI, data or software), when it is analyzed and faults are injected at the interfaces, then no
+      safety-critical function is degraded.
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.07(4)
+    - >-
+      Applicable operation: CAR 901.69(g) - medium RPA, VLOS less than 30 m (100 ft) from any person
+      not involved in the operation
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0003"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.5
+    - >-
+      Related functions: HLF-003, HLF-006 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.69g"]
+- id: L0-FCH-CRT-0011
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "No single failure results in the RPA operating outside the operational volume"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Containment is the principal safety mitigation for operations that rely on distance from people;
+    a fly-away removes most of the safety margin of the operation.
+  statement: >-
+    The RPAS shall be designed such that no single failure of the RPAS results in operation of the
+    RPA outside of the operational volume.
+  acceptance_criteria:
+    - >-
+      Given each declared operation, when the operational volume (flight geography, contingency
+      volume, ground risk buffer) is reviewed, then it is defined.
+    - >-
+      Given the FMEA and fault tree analysis, when each single failure (e.g. C2 link loss,
+      navigation sensor failure, autopilot software or hardware fault, power loss) is evaluated,
+      then none results in the RPA leaving the operational volume.
+    - >-
+      Given a containment means (e.g. flight termination), when the design is analyzed, then it is
+      independent of the functions it protects and has no common-cause failure with them (e.g.
+      shared power source, shared C2 link).
+    - >-
+      Given assumptions and limitations used in the analysis (e.g. geofencing, lost-link behavior,
+      ground risk buffer), when the operating manual is inspected, then they are communicated to the
+      operator.
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.08(1)
+    - >-
+      CAR Standard 922.08(3)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.69(h) - medium RPA, VLOS in controlled airspace
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0012", "L0-FCH-CRT-0013", "L0-FCH-CRT-0015", "L0-FCH-CRT-0017"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 2.3(1)(d)-(g), 4.6(1), 4.6(3),
+      4.6(4), 4.6(5)
+    - >-
+      Related functions: HLF-002, HLF-008, HLF-009 (see docs/high_level_functions.yaml)
+    - >-
+      Operational volume dimensions are TBD pending the concept of operations.
+    - >-
+      922.08(1) (low robustness) and 922.08(3) (high robustness) have identical text and are covered
+      by this one requirement.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium", "op-901.69h"]
+- id: L0-FCH-CRT-0012
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Failures of systems required to prevent leaving the operational volume are annunciated to the operator"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    An undetected loss of a containment function leaves the operator unaware that containment is no
+    longer assured.
+  statement: >-
+    The RPAS shall annunciate to the operator any failure of a system whose operation is required to
+    meet L0-FCH-CRT-0011.
+  acceptance_criteria:
+    - >-
+      Given each system required to meet L0-FCH-CRT-0011, when the design is reviewed, then it has a
+      defined failure detection and an annunciation to the operator.
+    - >-
+      Given a fault injected into each such system, when the failure occurs, then the operator
+      receives the annunciation and the detection and annunciation time is recorded.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.08(2)
+    - >-
+      CAR Standard 922.08(5) (as it applies to 922.08(3))
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.69(h) - medium RPA, VLOS in controlled airspace
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0011", "L0-FCH-CRT-0014"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.6(4)(b)
+    - >-
+      Related functions: HLF-004, HLF-008 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium", "op-901.69h"]
+- id: L0-FCH-CRT-0013
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Probability of the RPA leaving the operational volume due to combined failures is extremely remote"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    High robustness containment is required for medium RPA beyond visual line of sight, where the
+    energy of the RPA and the absence of visual contact increase the consequence of a fly-away.
+  statement: >-
+    The RPAS shall be designed such that the probability that the RPA leaves the operational volume
+    due to any combination of failures of the RPAS is shown to be extremely remote (Hazardous).
+  acceptance_criteria:
+    - >-
+      Given the FMEA and system safety assessment, when the failure combinations that cause a loss
+      of containment are identified, then each is listed.
+    - >-
+      Given the identified failure combinations, when their combined probability is evaluated, then
+      it does not exceed the Hazardous ('Extremely Remote') row value of the 922.07 table / AC
+      922-001 Table B-2 for the applicable kinetic energy (10^-3, 10^-4 or 10^-5).
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.08(4)
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0011", "L0-FCH-CRT-0014"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.6(5), Appendix B sections 3.0 and
+      4.0
+    - >-
+      Related functions: HLF-008, HLF-009 (see docs/high_level_functions.yaml)
+    - >-
+      The Standard gives no numerical value for 922.08(4); the Hazardous row is the AC 922-001
+      interpretation of 'extremely remote (Hazardous)'. Time basis not stated (see L0-FCH-CRT-0003).
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0014
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Failures of systems required for high robustness containment are annunciated to the operator"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Same intent as L0-FCH-CRT-0012 for the systems that provide the probability margin of L0-FCH-
+    CRT-0013.
+  statement: >-
+    The RPAS shall annunciate to the operator any failure of a system whose operation is required to
+    meet L0-FCH-CRT-0013.
+  acceptance_criteria:
+    - >-
+      Given each system whose failure contributes to L0-FCH-CRT-0013, when the design is reviewed,
+      then it has a defined failure detection and an annunciation to the operator.
+    - >-
+      Given a fault injected into each such system, when the failure occurs, then the operator
+      receives the annunciation.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.08(5)
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0012", "L0-FCH-CRT-0013"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.6(5)
+    - >-
+      Related functions: HLF-004, HLF-008 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0015
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Software and airborne electronic hardware affecting containment are developed to a TCCA-recognised standard"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Development errors in software and complex electronic hardware cannot be addressed by failure
+    rates alone; a recognised development process lowers the probability of loss of containment due
+    to such errors.
+  statement: >-
+    Software and airborne electronic hardware whose development errors could lead to operation of
+    the RPA outside of the operational volume shall be developed to an industry standard or
+    methodology recognised by Transport Canada Civil Aviation (TCCA).
+  acceptance_criteria:
+    - >-
+      Given the safety assessment, when the software and airborne electronic hardware items whose
+      development errors could cause a loss of containment are identified, then they are listed and
+      traceable to the assessment.
+    - >-
+      Given the development process (standard or methodology) selected, when the compliance plan is
+      reviewed, then the process is recognised by TCCA and documented.
+    - >-
+      Given each listed item, when the development evidence (plans, reviews, verification results,
+      traceability) is inspected, then it exists and is consistent with the selected process.
+  verify_method: Inspection
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.08(6)
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0011"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.6(5) (e.g. DO-178/DO-254, ASTM
+      F3201-16), Appendix A, Appendix B section 5.0
+    - >-
+      Related functions: HLF-008, HLF-009 (see docs/high_level_functions.yaml)
+    - >-
+      Process/standard and assurance level to be selected and recorded in an ADR. AC 922-001 names
+      DO-178 / DO-254 / ASTM F3201-16 as examples; the Standard says only 'recognised by TCCA'.
+      Confirm the acknowledged standards in AC 922-001 Appendix A. Hardware development (DO-254
+      class) directly affects the FCH.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0016
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Probability of loss of RPA control is remote or less"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    When operating BVLOS the C2 link is the only connection between the operator and the RPA, and
+    loss of control can lead to a fly-away or a crash.
+  statement: >-
+    The RPAS shall be designed such that the probability of occurrence of any combination of
+    failures that may result in a loss of control of the RPA at any point in flight is shown to be
+    remote or less.
+  acceptance_criteria:
+    - >-
+      Given the functional hazard assessment and system safety assessment, when the failure
+      combinations that may result in a loss of control (including C2 link, flight control,
+      navigation and power failures) are identified, then each is listed.
+    - >-
+      Given the identified failure combinations, when their combined probability is evaluated, then
+      it does not exceed the Major ('Remote') row value of the 922.07 table / AC 922-001 Table B-2
+      for the applicable kinetic energy (10^-2, 10^-3 or 10^-4).
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.09(1)(a)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0017", "L0-FCH-CRT-0011"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.7(2), 4.7(3), Appendix B sections
+      3.0 and 4.0
+    - >-
+      Related functions: HLF-001, HLF-009, HLF-010 (see docs/high_level_functions.yaml)
+    - >-
+      The Standard uses 'remote or less' without numbers; the Major row is the AC 922-001
+      interpretation.
+    - >-
+      Where a C2 link service provider supplies the link, the split of probability between RPAS and
+      provider is TBD.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0017
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "RPA behaves predictably and consistently when positive control is lost"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    The operator must be able to plan safe operations knowing what the RPA will do after a loss of
+    positive control (for example return-to-home, land at a designated location, or climb to regain
+    the link).
+  statement: >-
+    The RPAS shall be designed such that the RPA behaves predictably and consistently if positive
+    control is lost, in a manner that assists pilots in minimizing the probability that the RPA
+    creates a hazard.
+  acceptance_criteria:
+    - >-
+      Given the RPAS operating instructions, when they are inspected, then each lost-link behavior
+      is documented, together with the configuration and pre-flight procedures needed to set it.
+    - >-
+      Given C2 link loss injected in each phase of flight and each flight mode in flight and ground
+      tests, when the link is lost, then the documented lost-link behavior occurs every time and no
+      unspecified behavior is observed.
+    - >-
+      Given a configurable lost-link behavior, when the operator checks the configuration before
+      flight, then the configured behavior can be verified.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.09(1)(b)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0016", "L0-FCH-CRT-0011"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.7(3)
+    - >-
+      Related functions: HLF-005, HLF-009, HLF-010 (see docs/high_level_functions.yaml)
+    - >-
+      Selection of the lost-link behavior(s) is a design decision (candidate ADR).
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0018
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Annunciated loss of the detect and avoid function is remote"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    BVLOS operators cannot rely on human vision to avoid manned aircraft. An annunciated DAA failure
+    lets the operator start contingency procedures, so exposure time is expected to be short.
+  statement: >-
+    The RPAS shall be designed such that annunciated loss of function of the detect and avoid (DAA)
+    system is shown to be remote.
+  acceptance_criteria:
+    - >-
+      Given the DAA failure modes that are detected and annunciated to the operator, when they are
+      identified in the safety assessment, then each is listed.
+    - >-
+      Given the identified failure modes, when their combined probability is evaluated, then it does
+      not exceed the Major ('Remote') row value of the 922.07 table / AC 922-001 Table B-2 for the
+      applicable kinetic energy (10^-2, 10^-3 or 10^-4).
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.10(1)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0019", "L0-FCH-CRT-0020"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.8, Appendix B section 5.0(4)(d)
+    - >-
+      Related functions: HLF-008, HLF-012 (see docs/high_level_functions.yaml)
+    - >-
+      Applicability condition: a declaration against 922.10 is not required in atypical airspace (AC
+      903-001) or when operating under Standard 923 Vision-Based DAA with a visual observer (CAR
+      901.95(2)); 922.01 Table 1 cites this as 901.97(2), which is reserved in the current CARs.
+    - >-
+      Whether the DAA function is allocated to the FCH or to a separate payload/system is TBD (L1).
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium", "daa-exemption-possible"]
+- id: L0-FCH-CRT-0019
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Un-annunciated loss of DAA function or hazardously misleading guidance is extremely remote"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    An operator who is not alerted to a DAA failure, or who is given misleading guidance, is exposed
+    to a serious collision hazard; fault monitoring and built-in test are expected to minimize un-
+    annunciated failures.
+  statement: >-
+    The RPAS shall be designed such that un-annunciated loss of function, or hazardously misleading
+    guidance, of the detect and avoid (DAA) system is shown to be extremely remote.
+  acceptance_criteria:
+    - >-
+      Given the safety assessment, when un-annunciated DAA failures and hazardously misleading
+      guidance conditions are identified, then each is listed with the monitoring or built-in test
+      coverage that applies to it.
+    - >-
+      Given the identified conditions, when their combined probability is evaluated, then it does
+      not exceed the Hazardous ('Extremely Remote') row value of the 922.07 table / AC 922-001 Table
+      B-2 for the applicable kinetic energy (10^-3, 10^-4 or 10^-5).
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.10(2)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0018", "L0-FCH-CRT-0020"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.8, Appendix B section 5.0(4)(d)
+    - >-
+      Related functions: HLF-008, HLF-012 (see docs/high_level_functions.yaml)
+    - >-
+      Applicability condition: a declaration against 922.10 is not required in atypical airspace (AC
+      903-001) or when operating under Standard 923 Vision-Based DAA with a visual observer (CAR
+      901.95(2)); 922.01 Table 1 cites this as 901.97(2), which is reserved in the current CARs.
+    - >-
+      Numeric mapping follows AC 922-001, not the Standard text.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium", "daa-exemption-possible"]
+- id: L0-FCH-CRT-0020
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "DAA means meet the required system risk ratio for the airspace of operation"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    The detect and avoid capability must be commensurate with the likelihood of encountering manned
+    traffic in the airspace of the operation.
+  statement: |-
+    The means to detect conflicting occupied air traffic and take action to avoid it shall meet the following system risk ratios.
+
+    Airspace description                                                         | Air risk class | Required system risk ratio
+    Below 400 ft AGL within Class F advisory airspace                            | ARC-c          | <= 0.33
+    Below 400 ft AGL within Class G airspace and beneath controlled airspace
+    that starts at 1500 ft AGL or lower                                          | ARC-c          | <= 0.33
+    Below 400 ft AGL within Class G airspace and more than 5 NM from any airport,
+    heliport or aerodrome published in the CFS/WAS                               | ARC-b          | <= 0.66
+  acceptance_criteria:
+    - >-
+      Given each declared operational volume, when its air risk class is determined per AC 903-001,
+      then the class (ARC-c or ARC-b) is documented.
+    - >-
+      Given the DAA system, when analysis with flight-test validation, large-dataset sensor
+      validation, operation-specific testing (AC 922-001 MoC 1/2/3) or an acknowledged industry
+      standard is applied, then the system risk ratio is not greater than the table value for the
+      air risk class.
+    - >-
+      Given the test or simulation, when its conditions are reviewed, then they are representative
+      of the intended operation (intruder types, speeds, equipage).
+  verify_method: Analysis
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.10(3)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0018", "L0-FCH-CRT-0019"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.8(2), 4.8(3), AC 903-001
+    - >-
+      Related functions: HLF-011, HLF-012 (see docs/high_level_functions.yaml)
+    - >-
+      Applicability condition: a declaration against 922.10 is not required in atypical airspace (AC
+      903-001) or when operating under Standard 923 Vision-Based DAA with a visual observer (CAR
+      901.95(2)); 922.01 Table 1 cites this as 901.97(2), which is reserved in the current CARs.
+    - >-
+      The table covers only ARC-c and ARC-b below 400 ft AGL; other airspace is not addressed by the
+      Standard text. Confirm operating limits (400 ft AGL cap, airspace class) in the concept of
+      operations.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium", "daa-exemption-possible"]
+- id: L0-FCH-CRT-0021
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Crew systems and equipment allow trained crew to safely perform all tasks in all intended environments"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    During BVLOS operations the remote pilot station is the only means the operator has of
+    situational awareness of the operation; this requirement sets the overall objective for L0-FCH-
+    CRT-0022 to L0-FCH-CRT-0028.
+  statement: >-
+    The systems and equipment intended for crew members' use in operating the RPAS, individually and
+    in combination with other such systems and equipment, shall be designed so that qualified crew
+    members trained in their use can safely perform all the tasks associated with the intended
+    functions of those systems and equipment in all intended operational environments.
+  acceptance_criteria:
+    - >-
+      Given each crew system and equipment item, when the work/task analysis is reviewed, then the
+      intended functions and the crew tasks associated with each function are identified.
+    - >-
+      Given qualified, trained crew in a representative operational environment, when the identified
+      tasks are performed, then all tasks are completed safely.
+    - >-
+      Given tasks in which the pilot is directly in the control loop, when handling qualities are
+      evaluated, then each is rated 1 to 6 on the Cooper-Harper scale (or equivalent).
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11 (introductory paragraph)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0022", "L0-FCH-CRT-0023", "L0-FCH-CRT-0024", "L0-FCH-CRT-0025", "L0-FCH-CRT-0026", "L0-FCH-CRT-0027", "L0-FCH-CRT-0028"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(1), 4.9(5), 4.9(6)
+    - >-
+      Related functions: HLF-004, HLF-007, HLF-010 (see docs/high_level_functions.yaml)
+    - >-
+      The Standard applies to all crew-use systems and equipment of the RPAS; the extent provided by
+      the FCH (vs. ground control hardware/software) is allocated at L1.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0022
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Controls and information are provided for all tasks required for the intended function"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    A task that cannot be performed, or is performed without the necessary information, is a source
+    of crew error.
+  statement: >-
+    Controls shall be provided to allow accomplishment of all tasks required to safely perform the
+    intended function of the crew systems and equipment, and the information necessary to accomplish
+    those tasks shall be provided to the crew.
+  acceptance_criteria:
+    - >-
+      Given the identified crew tasks, when a task-to-control and task-to-information trace is
+      reviewed, then every task, including tasks for failures and emergencies, has the controls and
+      information it needs.
+    - >-
+      Given the evaluation with representative crew, when it is complete, then no task is blocked by
+      missing controls or information.
+  verify_method: Inspection
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11(1)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0021"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Related functions: HLF-004, HLF-010 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0023
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Controls and information are clear and unambiguous at a resolution and precision appropriate to the task"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Ambiguous or poorly resolved information leads to crew misinterpretation.
+  statement: >-
+    Controls and information intended for the crew's use shall be provided in a clear and
+    unambiguous manner at a resolution and precision appropriate to the task.
+  acceptance_criteria:
+    - >-
+      Given each control and displayed item, when the design is reviewed, then it is presented
+      unambiguously and its resolution and precision are specified from the task needs.
+    - >-
+      Given the evaluation with representative crew, when it is complete, then no misinterpretation
+      attributable to ambiguity or to insufficient resolution or precision is found.
+  verify_method: Inspection
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11(2)(a)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0021"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Related functions: HLF-004, HLF-007 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0024
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Controls and information are accessible and usable consistent with task urgency, frequency and duration"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Time-critical or frequently used tasks need controls and information immediately at hand; this
+    is also the basis for crew alerting design.
+  statement: >-
+    Controls and information intended for the crew's use shall be accessible and usable by the crew
+    in a manner consistent with the urgency, frequency and duration of their tasks.
+  acceptance_criteria:
+    - >-
+      Given each crew task, when it is classified by urgency, frequency and duration, then the
+      access to the corresponding controls and information is specified from that classification.
+    - >-
+      Given time-critical tasks (e.g. lost link, flight termination, emergency), when the
+      representative crew performs them, then each is completed within the time allowed by the task
+      analysis.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11(2)(b)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0021"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Related functions: HLF-004, HLF-010 (see docs/high_level_functions.yaml)
+    - >-
+      Time limits for time-critical tasks are TBD (from the hazard assessment).
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0025
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Crew is made aware of the effects of their actions where awareness is required for safe operation"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Feedback on the result of a crew action is needed to detect mistakes or unintended outcomes in
+    time.
+  statement: >-
+    Controls and information intended for the crew's use shall enable crew awareness, if awareness
+    is required for safe operation, of the effects on the RPA or systems that result from crew
+    actions.
+  acceptance_criteria:
+    - >-
+      Given each crew action whose effect matters for safe operation, when the design is reviewed,
+      then feedback on the effect is defined.
+    - >-
+      Given the crew using each such control, when the effect occurs, then the feedback is presented
+      to the crew in a timely fashion.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11(2)(c)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0021"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Related functions: HLF-004, HLF-007 (see docs/high_level_functions.yaml)
+    - >-
+      Timeliness criterion for the feedback is TBD.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0026
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Operationally relevant equipment behavior is predictable and unambiguous"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Crew misunderstanding of what an automated system is doing, or will do, is a primary source of
+    human error.
+  statement: >-
+    The operationally relevant behavior of the equipment shall be predictable and unambiguous.
+  acceptance_criteria:
+    - >-
+      Given the operationally relevant behaviors (modes, mode transitions, automation actions, lost-
+      link actions), when they are specified, then each behavior is defined and the equipment
+      behaves as specified in every test.
+    - >-
+      Given the evaluation with representative crew, when it is complete, then no unresolved mode
+      confusion or unexpected behavior remains.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11(3)(a)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0021", "L0-FCH-CRT-0017"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(1)
+    - >-
+      Related functions: HLF-004, HLF-005, HLF-010 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0027
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Equipment behavior enables crew intervention appropriate to the task"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Automation must remain supervisable and overridable so that the crew can correct or abort an
+    undesired outcome.
+  statement: >-
+    The operationally relevant behavior of the equipment shall be designed to enable the crew to
+    intervene in a manner appropriate to the task.
+  acceptance_criteria:
+    - >-
+      Given each automated function, when the design is reviewed, then the means for the crew to
+      intervene (override, abort, mode change) is specified for every operational phase in which
+      intervention is expected.
+    - >-
+      Given each such function in demonstration, when the crew intervenes, then the intervention
+      takes effect as specified.
+  verify_method: Test
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11(3)(b)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0021", "L0-FCH-CRT-0026"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Related functions: HLF-005, HLF-009, HLF-010 (see docs/high_level_functions.yaml)
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]
+- id: L0-FCH-CRT-0028
+  version: 0.1.0
+  status: proposed
+  priority: Must
+  tier: L0
+  title: "Equipment incorporates means to manage reasonably expected crew errors, to the extent practicable"
+  domain: FCH
+  topic: CRT
+  rationale: >-
+    Failures and errors are inevitable; the design should limit their occurrence and consequence
+    (for example data-entry errors).
+  statement: |-
+    To the extent practicable, the equipment shall incorporate means to enable the crew to manage errors resulting from the kinds of crew interactions with the equipment that can be reasonably expected in service.
+
+    This requirement does not apply to:
+    - skill-related errors associated with manual control of the RPA;
+    - errors that result from decisions, actions or omissions committed with malicious intent;
+    - errors arising from a crew member's reckless decisions, actions or omissions reflecting a substantial disregard for safety; and
+    - errors resulting from acts or threats of violence, including actions taken under duress.
+  acceptance_criteria:
+    - >-
+      Given the task analysis, when the reasonably expected crew interaction errors (e.g. data-entry
+      errors, wrong mode selection) are listed, then each has an identified error-management means
+      (e.g. confirmation, range check, undo).
+    - >-
+      Given the evaluation with representative crew, when the listed errors are induced, then the
+      means are effective.
+    - >-
+      Given a listed error for which no means is provided, when the design is reviewed, then the
+      'not practicable' justification is recorded.
+  verify_method: Inspection
+  parent_ids: []
+  interfaces: []
+  constraints:
+    - >-
+      CAR Standard 922.11(4)
+    - >-
+      Applicable operation: CAR 901.87(a) - small RPA, BVLOS in uncontrolled airspace, not less than
+      1 km from a populated area
+    - >-
+      Applicable operation: CAR 901.87(a) - medium RPA, BVLOS in uncontrolled airspace, not less
+      than 1 km from a populated area
+  assumptions: []
+  dependencies: ["L0-FCH-CRT-0021"]
+  test_refs: []
+  owner: systems-engineering@trailaerospace.com
+  created_on: "2026-12-06"
+  modified_on: "2026-12-06"
+  notes:
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(2) (functions, task analysis,
+      human-factors heuristics, evaluation with representative users)
+    - >-
+      Means of compliance guidance: AC 922-001 Issue 02 section 4.9(3)
+    - >-
+      Related functions: HLF-004, HLF-010 (see docs/high_level_functions.yaml)
+    - >-
+      The criteria for 'to the extent practicable' are not defined by the Standard; to be agreed in
+      the compliance plan.
+  tags: ["certification", "regulatory", "standard-922", "op-901.87a-small", "op-901.87a-medium"]

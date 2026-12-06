@@ -34,42 +34,39 @@ This document provides context and instructions for Claude and other AI assistan
 
 ## Requirement Structure
 
-Each requirement YAML file follows this structure:
+The authoritative structure is `docs/requirements/templates/requirement.template.yaml`. Copy it and fill in every field; do not invent a different layout.
+
+Key fields (see the template for the complete list and allowed values):
 
 ```yaml
-id: L2-FCH-PSU-0001                    # Unique identifier (Level-Domain-Subsystem-Seq)
-title: Primary voltage regulation      # Short title
-statement: |                           # Full requirement statement
-  The 5V primary output shall...
-  - Condition 1
-  - Condition 2
-priority: HIGH                         # HIGH, MEDIUM, LOW
-status: DRAFT                          # DRAFT, APPROVED, IMPLEMENTED, VERIFIED, DEPRECATED
-owner: john.doe@trailaerospace.com    # Primary author/responsible engineer
-implementation_refs:                   # Links to design artifacts
-  - type: schematic
-    path: schematics/psu_v2.1.sch
-    section: Sheet 2
-  - type: component_datasheet
-    path: datasheets/TPS5130_datasheet.pdf
-test_refs:                             # Links to verification test cases
-  - test_psu_regulation_load_transient
-  - test_psu_temperature_coefficient
-rationale: |                           # Why this requirement exists
-  Primary supply regulation is critical because...
-acceptance_criteria: |                 # How verification demonstrates compliance
-  Measured output voltage shall...
-implementation_notes: |                # Design considerations
-  Consider thermal dissipation...
-related_requirements:                  # Traceability up/down
-  - L1-FCH-PSU-0005
-  - L2-FCH-BRD-0010
-verification_method: TEST              # TEST, ANALYSIS, INSPECTION, DESIGN_REVIEW
-change_history:                        # Version tracking
-  - date: 2024-01-15
-    author: jane.smith@trailaerospace.com
-    change: "Updated output tolerance to ±5% per thermal analysis"
+- id: L0-FCH-CRT-0001           # {Level}-{Domain}-{Topic}-{Seq}
+  version: 0.1.0
+  status: proposed              # proposed | approved | retired
+  priority: Must                # Must | Should | Could
+  tier: L0                      # L0 | L1 | L2
+  title: Short, testable requirement title
+  domain: FCH
+  topic: CRT                    # optional subdomain/topic key
+  rationale: Why this is needed
+  statement: >-
+    The ... shall ...
+  acceptance_criteria:
+    - Given ..., when ..., then ... (measurable)
+  verify_method: Test           # Test | Analysis | Inspection | Demonstration
+  parent_ids: []                # upstream requirement IDs (empty for L0)
+  interfaces: []
+  constraints: []               # regulations, standards, physical constraints
+  assumptions: []
+  dependencies: []              # other requirement IDs
+  test_refs: []
+  owner: team-or-person
+  created_on: "YYYY-MM-DD"
+  modified_on: "YYYY-MM-DD"
+  notes: []
+  tags: []
 ```
+
+Each requirement level lives in a **single YAML file containing a list of requirement objects** (no `---` document separators), e.g. `docs/requirements/L0/L0-FCH-SYSTEM.yaml`.
 
 ## Naming Conventions
 
@@ -82,10 +79,10 @@ change_history:                        # Version tracking
 - Example: `L2-FCH-PSU-0015` → "Level 2, Flight Control Hardware, Power Supply, requirement 15"
 
 ### File Names
-- Format: `{subsystem}_{version}.yml`
-- Lowercase with underscores
-- Include version if file is maintained for multiple design revisions
-- Examples: `power_supply_v2.yml`, `thermal_management.yml`, `board_stackup.yml`
+- **Always use the `.yaml` extension for YAML files. Never use `.yml`.** This applies to every YAML file in this repository (requirements, templates and any other); existing files have been renamed accordingly.
+- Requirement files: one file per level, named `{Level}-{Domain}-{Group}.yaml` (e.g. `L0-FCH-SYSTEM.yaml`), placed in `docs/requirements/{Level}/`
+- Templates: `docs/requirements/templates/requirement.template.yaml` (requirements) and `docs/requirements/templates/change_request.template.md` (change requests, Markdown)
+- Do not create one file per requirement or one file per topic for the same level unless asked
 
 ### Function Names
 - Write function names in direct form: imperative verb followed by the object
@@ -166,10 +163,9 @@ When running traceability tools, verify:
 ## Prompt Kit Usage
 
 This repository includes prompt kits in `ai/prompt_kits/` for common tasks:
-- **author_requirement.md**: Template for writing new requirements
-- **decompose_l1_to_l2.md**: Guide for breaking down system requirements to design specs
-- **generate_test_cases.md**: Creating verification test cases from requirements
-- **change_request_workflow.md**: Proposing and documenting requirement changes
+- **author_L0_requirement.md**: Template for writing new L0 requirements
+- **decompose_L1_to_L2.md**: Guide for breaking down requirements to the next level
+- Change requests use `docs/requirements/templates/change_request.template.md`
 
 **Recommended Workflow**:
 1. Load the relevant prompt kit

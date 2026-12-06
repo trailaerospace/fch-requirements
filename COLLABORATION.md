@@ -141,22 +141,39 @@ U15: TPS5130 Regulator
    - Specified component is unavailable
    - Specified tolerance is too tight to achieve reliably
    
-2. **Create change request** in `docs/requirements/changes/change_request_template.yml`:
-   ```yaml
-   id: CR-2024-001
-   requirement_id: L2-FCH-PSU-0015
-   title: TPS5130 regulator spec requires clarification
-   issue: |
-     The requirement specifies ±5% regulation under 100mA load step.
-     TPS5130 datasheet (page 3) shows ±7% typical. Need to clarify:
-     - Is ±5% hard requirement or target?
-     - Should we upgrade to TPS7130 (better spec)?
-     - Or is ±7% acceptable for this application?
-   proposed_change: |
-     Change requirement to: "5V output shall maintain ±7% under 100mA load step
-     when using TPS5130 regulator. For applications requiring <±5%, upgrade to
-     TPS7130-25mA or equivalent."
-   impact: Implementation in-progress; small change to component selection/cost
+2. **Create change request** by copying `docs/requirements/templates/change_request.template.md`:
+   ```markdown
+   ---
+   id: CR-2024-0001
+   status: proposed # proposed | approved | rejected
+   requester: hardware-design-team
+   created_on: 2024-01-15
+   impacted_requirements:
+     - L2-FCH-PSU-0015
+   change_type: update # add | update | retire
+   summary: TPS5130 regulator spec requires clarification
+   ---
+
+   ## Background
+   The requirement specifies ±5% regulation under 100mA load step.
+   TPS5130 datasheet (page 3) shows ±7% typical. Need to clarify:
+   - Is ±5% hard requirement or target?
+   - Should we upgrade to TPS7130 (better spec)?
+   - Or is ±7% acceptable for this application?
+
+   ## Proposed change
+   Change requirement to: "5V output shall maintain ±7% under 100mA load step
+   when using TPS5130 regulator. For applications requiring <±5%, upgrade to
+   TPS7130-25mA or equivalent."
+
+   ## Impact analysis
+   - Upstream (parents): L1-FCH-PWR-0001
+   - Downstream (children): none
+   - Verification impact: load transient test limits change
+   - Risks and mitigations: implementation in progress; small change to component selection/cost
+
+   ## Decision
+   TBD
    ```
 
 3. **Systems Engineering reviews**:
@@ -191,7 +208,7 @@ U15: TPS5130 Regulator
    ```
 
 3. **Updates requirements repo**:
-   - In `L2-FCH-PSU-0015.yml`, adds `test_refs`:
+   - On requirement `L2-FCH-PSU-0015` (in its L2 `.yaml` file), adds `test_refs`:
    ```yaml
    test_refs:
      - path: fch-hardware-design/test_procedures/psu_regulation_test.md
@@ -290,7 +307,7 @@ Validates:
 
 ### Requirement Change Validation
 ```bash
-python tools/validate_change_requests.py --status PENDING
+python tools/validate_change_requests.py --status proposed
 ```
 
 Lists all pending change requests and suggests next actions.
@@ -364,7 +381,7 @@ Lists all pending change requests and suggests next actions.
 | Topic | Channel | Owners |
 |-------|---------|--------|
 | New requirement discussion | GitHub Discussions (requirements repo) | Systems Engineering |
-| Design feasibility issue | Change Request in `docs/requirements/changes/` | Designer + Systems Engineer |
+| Design feasibility issue | Change request (from `docs/requirements/templates/change_request.template.md`) submitted with the PR | Designer + Systems Engineer |
 | Test failure or deviation | GitHub Issue (requirements repo, label: `verification`) | Test Engineer + Designer |
 | Design artifact update | PR comment in design repo (mention `fch-requirements`) | Designer |
 | Release coordination | Project board (track both repos) | Release Manager |
@@ -410,7 +427,7 @@ Lists all pending change requests and suggests next actions.
 |------|---------|----------|
 | View traceability | Open `docs/verification/matrices/traceability.md` | requirements |
 | Write new requirement | Use template in `docs/requirements/templates/` | requirements |
-| Propose requirement change | Copy `docs/requirements/changes/template.yml` | requirements |
+| Propose requirement change | Copy `docs/requirements/templates/change_request.template.md` | requirements |
 | Find tests for requirement | Grep `test_refs` in requirement YAML | requirements |
 | Find requirements for component | Grep requirement ID in schematic comments | design |
 

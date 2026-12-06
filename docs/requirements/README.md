@@ -5,35 +5,21 @@ This directory contains hardware requirements for Flight Control Hardware (FCH) 
 ## Directory Structure
 
 ```
-L0/                    # Mission/Product-level requirements
-  fch_operational_environment.yml    # Top-level mission objectives
+L0/                    # Product/system-level requirements
+  L0-FCH-SYSTEM.yaml   # Single file with all L0 requirements (list of objects)
 
-L1/                    # System-level requirements
-  power_subsystem.yml               # Power distribution strategy
-  thermal_management.yml            # Thermal design principles
-  structural_integrity.yml          # Mechanical robustness
-  electrical_interfaces.yml         # Signal and power connectors
-  board_design.yml                  # PCB implementation approach
+L1/                    # System-level requirements (one .yaml file per level/group)
+L2/                    # Hardware design-level requirements (one .yaml file per level/group)
 
-L2/                    # Hardware design-level requirements
-  power_supply_5v.yml              # Specific regulator and circuit
-  thermal_design.yml               # Thermal path and heatsinking
-  component_mounting.yml           # Mechanical assembly details
-  signal_integrity.yml             # Trace routing and impedance
-  ...
+templates/             # Template files
+  requirement.template.yaml   # Template for L0/L1/L2 requirements
+  change_request.template.md  # Template for requirement change requests
 
-templates/             # Template files for creating new requirements
-  L0_template.yml      # Mission-level requirement template
-  L1_template.yml      # System-level requirement template
-  L2_template.yml      # Design-level requirement template
-
-backlog/               # Proposed requirements, questions, future work
 glossary.md            # Domain terminology definitions
 taxonomy.md            # Classification scheme for requirements
-
-changes/               # Change requests and requirement modifications
-  change_request_template.yml
 ```
+
+**File extension rule:** always use `.yaml`, never `.yml`.
 
 ## Writing Conventions
 
@@ -51,29 +37,24 @@ Format: `{Level}-{Domain}-{Subsystem}-{Sequence}`
   - `ELM` - Electrical (signals, impedance, EMI)
   - `BRD` - Board (PCB design, layout)
   - `INT` - Interfaces (connectors, protocols)
+  - `CRT` - Certification (regulatory technical requirements, e.g. CAR Standard 922)
 - **Sequence**: 4-digit zero-padded (0001, 0002, etc.)
 
 **Example**: `L2-FCH-PWR-0010` = Level 2, FCH, Power Supply subsystem, requirement 10
 
 ### Requirement Content
 
-Each requirement YAML must include:
-- **id**: Unique identifier
-- **title**: One-line summary
-- **statement**: Full requirement text
-- **priority**: HIGH, MEDIUM, LOW
-- **status**: DRAFT, APPROVED, IMPLEMENTED, VERIFIED, DEPRECATED
-- **owner**: Email of responsible engineer
+Each requirement follows `templates/requirement.template.yaml`. Key fields:
+- **id**, **tier**, **title**, **domain** (and optional **topic**)
+- **statement**: Full requirement text ("shall")
 - **rationale**: Why this requirement exists
-- **acceptance_criteria**: Measurable criteria for verification
-- **related_requirements**: Traceability links
-- **change_history**: Version tracking
-
-Additional fields for L1/L2:
-- **parent_requirement**: Link to parent in hierarchy
-- **implementation_refs**: Pointers to design artifacts (schematics, layouts, datasheets)
-- **test_refs**: Verification test procedures
-- **verification_method**: TEST, ANALYSIS, INSPECTION, DESIGN_REVIEW
+- **acceptance_criteria**: List of measurable Given/When/Then criteria
+- **verify_method**: Test, Analysis, Inspection, Demonstration
+- **priority**: Must, Should, Could
+- **status**: proposed, approved, retired
+- **parent_ids**: Upstream requirement IDs (empty for L0)
+- **dependencies**, **constraints**, **assumptions**, **interfaces**, **test_refs**
+- **owner**, **created_on**, **modified_on**, **notes**, **tags**
 
 ### Writing Tips
 
@@ -105,19 +86,11 @@ Additional fields for L1/L2:
 
 For each new requirement:
 
-1. Copy the appropriate template (`L0_template.yml`, `L1_template.yml`, or `L2_template.yml`)
-2. Update the `id` with next sequence number in your subsystem
-3. Fill in all required fields
-4. Submit as PR for review
-5. Address review comments
-6. Merge when approved
-
-**Example**:
-```bash
-cp templates/L2_template.yml L2/power_supply_3v3.yml
-# Edit power_supply_3v3.yml with your content
-# Submit PR, get review, merge
-```
+1. Copy the entry structure from `templates/requirement.template.yaml`
+2. Append it to the single requirements file of its level (e.g. `L0/L0-FCH-SYSTEM.yaml`); entries form a YAML list with no `---` separators
+3. Set the `id` to the next sequence number for its topic
+4. Fill in all fields (Given/When/Then acceptance criteria, `verify_method`, `parent_ids`)
+5. Submit as PR for review, address comments, merge when approved
 
 ## Traceability
 
@@ -142,12 +115,10 @@ This will identify:
 
 For requirement changes after approval:
 
-1. Create a change request in `changes/` directory
-2. Use `change_request_template.yml` as your starting point
-3. Document: issue, proposed change, impact, evidence
-4. Submit PR, get review and approval
-5. Update requirement YAML and change_history field
-6. Update status (if status changes) and implementation_refs (if details change)
+1. Copy `templates/change_request.template.md` and fill it in (background, proposed change, impact analysis, decision)
+2. Submit it with the pull request that changes the requirement, get review and approval
+3. Update the requirement entry in its `.yaml` file (including `modified_on` and `notes`)
+4. Update `status` (if status changes) and `test_refs` (if verification changes)
 
 ## Getting Started
 
