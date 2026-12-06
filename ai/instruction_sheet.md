@@ -71,12 +71,12 @@ Each requirement level lives in a **single YAML file containing a list of requir
 ## Naming Conventions
 
 ### Requirement IDs
-- Format: `{Level}-{Domain}-{Subsystem}-{Sequence}`
+- Format: `{Level}-{Domain}-{Topic}-{Sequence}` (the topic is also stored in the `topic` field)
 - Level: `L0`, `L1`, `L2`
 - Domain: `FCH` (Flight Control Hardware)
-- Subsystem: `PSU` (Power Supply), `THM` (Thermal), `STR` (Structural), `ELM` (Electrical), `BRD` (Board)
+- Topic: `OPS` (Operational/Mission), `PWR` (Power Supply), `THM` (Thermal), `STR` (Structural), `ELM` (Electrical), `BRD` (Board), `INT` (Interfaces), `CRT` (Certification)
 - Sequence: 4-digit zero-padded number (0001, 0002, etc.)
-- Example: `L2-FCH-PSU-0015` → "Level 2, Flight Control Hardware, Power Supply, requirement 15"
+- Example: `L2-FCH-PWR-0015` → "Level 2, Flight Control Hardware, Power Supply, requirement 15"
 
 ### File Names
 - **Always use the `.yaml` extension for YAML files. Never use `.yml`.** This applies to every YAML file in this repository (requirements, templates and any other); existing files have been renamed accordingly.
@@ -92,25 +92,28 @@ Each requirement level lives in a **single YAML file containing a list of requir
 
 ## Domain Terminology
 
-**Subsystems**:
-- **PSU**: Power Supply Unit (voltage regulation, power distribution)
+**Topics**:
+- **OPS**: Operational/Mission requirements
+- **PWR**: Power Supply (voltage regulation, power distribution)
 - **THM**: Thermal Management (heat dissipation, temperature control)
 - **STR**: Structural (mechanical integrity, vibration resistance, shock protection)
 - **ELM**: Electrical (signal integrity, EMI/EMC, grounding, shielding)
 - **BRD**: Board (PCB design, layer stackup, trace routing, component placement)
+- **INT**: Interfaces (connectors, protocols)
+- **CRT**: Certification (regulatory technical requirements, e.g. CAR Standard 922)
 
-**Verification Methods**:
-- **TEST**: Bench testing or flight testing to measure performance
-- **ANALYSIS**: Finite element analysis, thermal simulation, signal integrity simulation
-- **INSPECTION**: Visual inspection, dimensional verification, continuity checking
-- **DESIGN_REVIEW**: Review of design artifacts (schematics, layouts, BOMs)
+**Verification Methods** (`verify_method`):
+- **Test**: Bench testing or flight testing to measure performance
+- **Analysis**: Finite element analysis, thermal simulation, signal integrity simulation, safety analysis
+- **Inspection**: Visual inspection, dimensional verification, review of design artifacts (schematics, layouts, BOMs)
+- **Demonstration**: Operation of the item to show a capability without detailed measurement
 
-**Requirement Status**:
-- **DRAFT**: Requirement under development, not yet approved
-- **APPROVED**: Reviewed and approved by domain owner, ready for implementation
-- **IMPLEMENTED**: Reflected in design (schematic, layout, BOM)
-- **VERIFIED**: Verification test/analysis completed and passes
-- **DEPRECATED**: No longer applicable; replaced by newer requirement
+**Requirement Status** (`status`):
+- **proposed**: Requirement under development, not yet approved
+- **approved**: Reviewed and approved by domain owner, ready for implementation
+- **retired**: No longer applicable (record the replacement in `notes`)
+
+Implementation and verification progress are not statuses: a requirement is implemented when its `implementation_refs` (L2) point to design artifacts, and verified when its `test_refs` procedures have passed (results recorded in `notes`).
 
 ## AI Responsibilities
 
@@ -121,7 +124,7 @@ When working with this repository, follow these guidelines:
 - Use active voice ("The subsystem shall provide..." not "It is required that...")
 - Be specific and measurable (avoid vague terms like "adequate," "sufficient," "robust")
 - Include acceptance criteria that enable verification
-- Link to implementation artifacts (schematics, datasheets) in `implementation_refs`
+- Link to implementation artifacts (schematics, datasheets) in `implementation_refs` (optional field, used at L2)
 - Decompose L0/L1 into atomic, testable L2 requirements
 - Cross-reference related requirements for traceability
 - Explain the "why" in `rationale` section
@@ -132,7 +135,7 @@ When working with this repository, follow these guidelines:
 - Use ambiguous qualifiers ("may," "could," "hopefully," "should ideally")
 - Create circular dependencies between requirements
 - Orphan requirements without clear L0 or L1 ancestry
-- Add temporary comments; use `implementation_notes` or change history
+- Add temporary comments; use `notes` or the change history
 
 ### Decomposing Requirements
 When breaking down L0 → L1 → L2:
@@ -164,7 +167,7 @@ When running traceability tools, verify:
 
 This repository includes prompt kits in `ai/prompt_kits/` for common tasks:
 - **author_L0_requirement.md**: Template for writing new L0 requirements
-- **decompose_L1_to_L2.md**: Guide for breaking down requirements to the next level
+- **decompose_L0_to_L1.md**: Guide for decomposing L0 requirements into L1 requirements (an L1 → L2 kit is not yet available)
 - Change requests use `docs/requirements/templates/change_request.template.md`
 
 **Recommended Workflow**:
@@ -259,30 +262,21 @@ Low-Level Functions:
 |---------|---------|-----|
 | Ambiguous requirement | "Output shall be stable" | "Output voltage shall vary <±5% under 100mA load step" |
 | Over-specification | "Use TPS5130-25mA regulator" | "Output regulator shall provide 5V ±5% at 25mA min load" |
-| Missing traceability | Orphaned L2 requirement | Link to parent L1 and grandparent L0 in `related_requirements` |
+| Missing traceability | Orphaned L2 requirement | Link to the parent L1 in `parent_ids` (the L1 links to its L0) |
 | Circular dependencies | L2-A requires L2-B, L2-B requires L2-A | Restructure to establish clear hierarchy |
 | Unmeasurable criteria | "Acceptable performance" | "Efficiency >90% at 50% load, measured per IEC 60146-6" |
-| Missing verification | Requirement with no `test_refs` or `verification_method` | Add acceptance criteria and choose TEST, ANALYSIS, INSPECTION, or REVIEW |
+| Missing verification | Requirement with no `test_refs` or `verify_method` | Add acceptance criteria and choose Test, Analysis, Inspection, or Demonstration |
 | ADR without context | "We use ADR as the architecture" | Explain the problem motivating the decision and why this solution was chosen over alternatives |
 | ADR too broad | "Overall system architecture" | Focus on a specific decision; use multiple ADRs for different concerns |
 | Stale ADR | ADR marked Accepted but implementation diverged | Update status to Superseded and reference newer ADR |
-
-| Pitfall | Example | Fix |
-|---------|---------|-----|
-| Ambiguous requirement | "Output shall be stable" | "Output voltage shall vary <±5% under 100mA load step" |
-| Over-specification | "Use TPS5130-25mA regulator" | "Output regulator shall provide 5V ±5% at 25mA min load" |
-| Missing traceability | Orphaned L2 requirement | Link to parent L1 and grandparent L0 in `related_requirements` |
-| Circular dependencies | L2-A requires L2-B, L2-B requires L2-A | Restructure to establish clear hierarchy |
-| Unmeasurable criteria | "Acceptable performance" | "Efficiency >90% at 50% load, measured per IEC 60146-6" |
-| Missing verification | Requirement with no `test_refs` or `verification_method` | Add acceptance criteria and choose TEST, ANALYSIS, INSPECTION, or REVIEW |
 
 ## Tips for Success
 
 1. **Start from L0**: Always begin with product/mission requirements, then allocate downward
 2. **Involve specialists**: Domain experts (thermal, power, EMI) should own their subsystem L1/L2
 3. **Iterate early**: Draft requirements in YAML early; get feedback before finalizing
-4. **Test traceability early**: Run validation script frequently to catch gaps
-5. **Document decisions**: Use `rationale` and `implementation_notes` to explain engineering choices
+4. **Test traceability early**: Review `parent_ids` and `dependencies` frequently (a validation script is planned)
+5. **Document decisions**: Use `rationale` and `notes` (and ADRs for architecture decisions) to explain engineering choices
 6. **Keep artifacts linked**: Update `implementation_refs` and `test_refs` as design evolves
 7. **Version requirements**: Tag releases; freeze requirements baseline before implementation
 
@@ -291,7 +285,7 @@ Low-Level Functions:
 For questions about this instruction sheet or requirements workflow:
 - Create a discussion in the GitHub repository
 - Contact: systems-engineering@trailaerospace.com
-- Review `docs/COLLABORATION.md` for detailed cross-team workflows
+- Review `COLLABORATION.md` (repository root) for detailed cross-team workflows
 
 ---
 

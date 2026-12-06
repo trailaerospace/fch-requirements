@@ -67,7 +67,7 @@ flowchart LR
   M -- health status --> S
 ```
 
-(The data and health-status paths in the diagram are illustrative; the interfaces between the units are not yet defined.)
+(The data and health-status paths in the diagram are illustrative. The interfaces between the units are defined in ADR 010: separate Monitor–Primary and Monitor–Secondary links, and no direct Primary–Secondary link.)
 
 ## Consequences
 
@@ -97,12 +97,12 @@ The following are not defined by this decision and must be resolved in later ADR
 2. **Emergency landing vs flight termination**: the criteria for choosing one, and which unit executes it.
 3. **Who commands the response**: whether the Monitor, the Primary, or independent hardware triggers termination or return home, and what happens if the Monitor fails at the same time.
 4. **Health decision logic**: comparison thresholds, voting rules, latching of failed units, and the re-admittance of a failed unit (ARP94910 section 3.1.3.3 f).
-5. **Monitoring the Monitor**: how a Monitor failure is detected, and whether the Primary and Secondary cross-check it.
-6. **Position source and other sensors**: the compute units contain IMU, barometer and magnetometer only. The source of position and velocity (GNSS), which return-home and L0-FCH-CRT-0001 depend on, and its redundancy, are not defined here.
-7. **Inter-unit interfaces**: data buses, time synchronization, and isolation of the links between units.
+5. **Monitoring the Monitor**: how a Monitor failure is detected, and whether the Primary and Secondary cross-check it (ADR 010 adds a Monitor alive signal to each unit).
+6. **Position source and other sensors**: the compute units contain IMU, barometer and magnetometer only. The source of position and velocity (GNSS), which return-home and L0-FCH-CRT-0001 depend on, and its redundancy, are not defined here (GNSS interfaces: ADR 004 and ADR 005).
+7. **Inter-unit interfaces**: data buses, time synchronization, and isolation of the links between units (data links, discretes and isolation: ADR 010; time synchronization remains open).
 8. **Power architecture details**: OR element type (diode or ideal-diode controller), source of the two power lines (battery arrangement), and power-line failure detection.
 9. **Failure rates and coverage**: component failure rates and the Monitor's detection coverage for the T2 loss-of-control target.
-10. **Dissimilarity**: whether the three units need any dissimilar hardware or software.
+10. **Dissimilarity**: whether the three units need any dissimilar hardware or software (all three use the same processor per ADR 010 and ADR 012; the question remains open there).
 
 ## Alternatives
 

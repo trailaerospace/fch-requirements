@@ -15,6 +15,7 @@ This file indexes the reference material kept in `docs/reference_information/` a
 | `car_901_and_standard_922.md` | CARs (SOR/96-433) sections 901.67–901.96 and Standard 922 (RPAS Safety Assurance): verbatim text with summaries, for requirement review. Retrieved 2026-12-06 | Regulatory extract (derived from the online sources below) |
 | `STM32H5_ProductsList.xlsx` | STMicroelectronics STM32H5 series product selector export (85 part numbers, Arm Cortex-M33 up to 250 MHz): package, core/frequency, FPU, Flash/RAM, timers, ADC/DAC, CAN FD, I2C/I3C/SPI/USART/UART, USB, Ethernet, cryptography and security functions, supply voltage/current, operating temperature range. Exported 2026-12-06 | Component selection data (vendor) |
 | `STM32H7_ProductsList.xlsx` | STMicroelectronics STM32H7 series product selector export (149 part numbers, Arm Cortex-M7 single- and dual-core up to 600 MHz): same parameters as the H5 export plus ITCM/DTCM RAM, 16-bit ADCs, co-processor and NPU fields. Exported 2026-12-06 | Component selection data (vendor) |
+| `Tarhund_Proposed_FC_Sensor_Options_v0.1.xlsx` | UAV Flight Controller — Sensor Options, revision 0.1 (draft), snapshot 2026-11-26: candidate IMUs, barometers, magnetometers and airspeed sensors with lifecycle, PX4/ArduPilot driver support and distributor availability, a proposed sensor selection, and a first processor availability snapshot (STM32H753/H743 flight processor, NXP S32K344 monitor, NXP i.MX RT1176 option) | Trade study input (draft, external proposal) |
 
 ## Online Regulatory Sources
 

@@ -75,7 +75,7 @@ The following are **not decided here** (see Open items): the timer resource, whi
 5. **Receiver configuration**: PPS settings (polarity, period, pulse width via `PPSCONTROL` for NovAtel) and verification that fine time is reported before PPS is used.
 6. **Message pairing**: which message identifies the PPS second (NovAtel `TIMESYNC` or equivalent; fix time stamp for DroneCAN receivers), and the rules for the pairing window.
 7. **Input chain**: buffer, protection circuit, delay calibration, and connector for the PPS line.
-8. **Microcontroller resources**: timer input-capture channels and interrupt priority.
+8. **Microcontroller resources**: timer input-capture channels and interrupt priority on the processor selected in ADR 012.
 
 ## Alternatives
 

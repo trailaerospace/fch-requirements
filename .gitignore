@@ -26,8 +26,9 @@ venv/
 ENV/
 env/
 
-# IDE
-.vscode/
+# IDE (shared editor settings are tracked; everything else in .vscode is ignored)
+.vscode/*
+!.vscode/settings.json
 .idea/
 *.swp
 *.swo

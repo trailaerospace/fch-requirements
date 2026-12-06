@@ -145,11 +145,11 @@ After Claude generates the requirement:
 
 After writing L0 requirements:
 
-1. Use the **L1 Decomposition Prompt Kit** to break each L0 into system-level requirements
-2. For each L1, use **L2 Specification Prompt Kit** to detail design specs
-3. Run traceability validator to ensure complete hierarchy
+1. Use the L0 → L1 kit (`decompose_L0_to_L1.md`) to break each L0 into system-level requirements
+2. Detail each L1 into L2 design specs (an L1 → L2 prompt kit is not yet available)
+3. Check the hierarchy (`parent_ids`) by review; a traceability validator is planned
 4. Plan verification tests for each L2 requirement
 
 ---
 
-**Need help?** See `../../ai/instruction_sheet.md` for detailed context on FCH, domain terminology, and best practices.
+**Need help?** See `../instruction_sheet.md` for detailed context on FCH, domain terminology, and best practices.

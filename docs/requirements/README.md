@@ -8,16 +8,15 @@ This directory contains hardware requirements for Flight Control Hardware (FCH) 
 L0/                    # Product/system-level requirements
   L0-FCH-SYSTEM.yaml   # Single file with all L0 requirements (list of objects)
 
-L1/                    # System-level requirements (one .yaml file per level/group)
-L2/                    # Hardware design-level requirements (one .yaml file per level/group)
+L1/                    # System-level requirements (one .yaml file for the level, e.g. L1-FCH-SYSTEM.yaml)
+L2/                    # Hardware design-level requirements (one .yaml file for the level)
 
 templates/             # Template files
   requirement.template.yaml   # Template for L0/L1/L2 requirements
   change_request.template.md  # Template for requirement change requests
-
-glossary.md            # Domain terminology definitions
-taxonomy.md            # Classification scheme for requirements
 ```
+
+Planned, not yet created: `glossary.md` (domain terminology) and `taxonomy.md` (classification scheme).
 
 **File extension rule:** always use `.yaml`, never `.yml`.
 
@@ -25,11 +24,11 @@ taxonomy.md            # Classification scheme for requirements
 
 ### Requirement IDs
 
-Format: `{Level}-{Domain}-{Subsystem}-{Sequence}`
+Format: `{Level}-{Domain}-{Topic}-{Sequence}` (the topic is also stored in the `topic` field)
 
 - **Level**: `L0` (product), `L1` (system), `L2` (design)
 - **Domain**: `FCH` (Flight Control Hardware)
-- **Subsystem**: 
+- **Topic**:
   - `OPS` - Operational/Mission requirements
   - `PWR` - Power Supply subsystem
   - `THM` - Thermal Management
@@ -51,9 +50,9 @@ Each requirement follows `templates/requirement.template.yaml`. Key fields:
 - **acceptance_criteria**: List of measurable Given/When/Then criteria
 - **verify_method**: Test, Analysis, Inspection, Demonstration
 - **priority**: Must, Should, Could
-- **status**: proposed, approved, retired
+- **status**: proposed, approved, retired (implementation and verification progress are shown by `implementation_refs` and `test_refs`, not by status)
 - **parent_ids**: Upstream requirement IDs (empty for L0)
-- **dependencies**, **constraints**, **assumptions**, **interfaces**, **test_refs**
+- **dependencies**, **constraints**, **assumptions**, **interfaces**, **test_refs**, and optional **implementation_refs** (L2 links to design artifacts, see `../../COLLABORATION.md`)
 - **owner**, **created_on**, **modified_on**, **notes**, **tags**
 
 ### Writing Tips
@@ -71,16 +70,16 @@ Each requirement follows `templates/requirement.template.yaml`. Key fields:
 - Over-specify implementation: Let designers choose HOW
 - Use vague terms: "adequate," "robust," "sufficient" are unmeasurable
 - Create circular dependencies: Clear hierarchy prevents confusion
-- Orphan requirements: Every requirement must link to a parent
+- Orphan requirements: Every L1 and L2 requirement must link to a parent (`parent_ids` is empty only for L0)
 
 ## Verification Workflow
 
-1. **Authoring Phase**: Draft L0/L1/L2 requirements using templates
+1. **Authoring Phase**: Draft L0/L1/L2 requirements using templates (`status: proposed`)
 2. **Review Phase**: Team reviews for clarity, measurability, traceability
-3. **Approval Phase**: Owner approves; requirement status changes to APPROVED
-4. **Implementation Phase**: Design team implements per requirement spec
-5. **Verification Phase**: Testing or analysis confirms acceptance criteria met
-6. **Closure Phase**: Update status to VERIFIED, log test results
+3. **Approval Phase**: Owner approves; `status` changes to `approved`
+4. **Implementation Phase**: Design team implements per requirement spec; L2 entries record `implementation_refs`
+5. **Verification Phase**: Testing or analysis confirms acceptance criteria met; `test_refs` lists the procedures
+6. **Closure Phase**: Log test results in `notes` (date, result); a requirement no longer needed is set to `retired`
 
 ## Using Templates
 
@@ -101,12 +100,7 @@ Always establish clear parent-child relationships:
 - **L2 → Design**: Design specification traces to implementation artifacts
 - **L2 → Verification**: Design spec traces to test procedures
 
-Run the traceability validator to find gaps:
-```bash
-python ../../../tools/generate_traceability.py
-```
-
-This will identify:
+A traceability validator is planned (`tools/generate_traceability.py`, run from the repository root; not yet in the repository). Until it exists, check these by review:
 - Orphaned requirements (no parent)
 - Unimplemented requirements (L1/L2 without design artifacts)
 - Unverified requirements (no test procedures)
@@ -131,7 +125,7 @@ For requirement changes after approval:
 5. Plan verification: How will each requirement be tested?
 
 **Example flow**:
-- L0: "FCH shall operate in UAV environments -20 to +60°C"
+- L0: "FCH shall operate in UAV environments -40 to +85°C"
 - L1: "Power subsystem shall provide regulated 5V within ±5% across temperature range"
 - L2: "Primary 5V regulator shall be TPS5130 with ±5% regulation under 100mA to 2A load"
 - Verification: "Load transient test measures voltage regulation at temperature extremes"
@@ -140,7 +134,7 @@ For requirement changes after approval:
 
 - **Instruction Sheet**: See `../../ai/instruction_sheet.md` for detailed domain context
 - **Prompt Kits**: See `../../ai/prompt_kits/` for AI-assisted requirement writing
-- **Example Requirements**: Review existing L0/L1/L2 files in this directory
+- **Example Requirements**: Review `L0/L0-FCH-SYSTEM.yaml` (L1 and L2 have no entries yet)
 - **Collaboration Guide**: See `../../COLLABORATION.md` for cross-team workflows
 
 ---

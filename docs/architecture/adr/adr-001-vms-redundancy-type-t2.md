@@ -15,7 +15,7 @@ SAE ARP94910 (*Aerospace – Vehicle Management Systems – Flight Control Desig
 - **L0-FCH-CRT-0005**: No single failure results in a catastrophic failure condition (CAR Standard 922.07(1)(b))
 - **L0-FCH-CRT-0011**: No single failure results in the RPA operating outside the operational volume (CAR Standard 922.08(1), (3))
 - **L0-FCH-CRT-0016**: Probability of loss of RPA control is remote or less (CAR Standard 922.09(1)(a))
-- **L0-FCH-CRT-0003**: Failure probability targets by RPA kinetic energy (CAR Standard 922.07(1)(a))
+- **L0-FCH-CRT-0003**: RPAS meets the kinetic-energy-based failure probability targets (CAR Standard 922.07(1)(a))
 
 ### Design Constraints
 - ARP94910 does not recommend specific architectures; Table 6 gives examples "for illustrative purposes only" (ARP94910 section 3.1.3.1.1, Note 1).

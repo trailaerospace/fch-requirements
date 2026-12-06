@@ -66,8 +66,8 @@ Please create L1 requirements that:
 Provide each L1 requirement as a YAML list entry following
 docs/requirements/templates/requirement.template.yaml, to be appended to the L1 requirements
 file (always use the .yaml extension), with:
-- id: L1-FCH-{SUBSYSTEM}-NNNN (where SUBSYSTEM is PSU, THM, STR, ELM, BRD, INT)
-- tier: L1, domain: FCH, topic: [subsystem code]
+- id: L1-FCH-{TOPIC}-NNNN (where TOPIC is OPS, PWR, THM, STR, ELM, BRD, INT or CRT)
+- tier: L1, domain: FCH, topic: [topic code]
 - title, statement, rationale, priority (Must | Should | Could), status: proposed, owner
 - acceptance_criteria as Given/When/Then items, verify_method (Test | Analysis | Inspection | Demonstration)
 - parent_ids: [L0 ID]
@@ -110,11 +110,11 @@ Targets:
 Will generate 4-5 L1 requirements like:
 
 ```yaml
-- id: L1-FCH-PSU-0010
+- id: L1-FCH-PWR-0010
   tier: L1
   title: Voltage regulation subsystem supplies regulated DC rails to all FCH circuits
   domain: FCH
-  topic: PSU
+  topic: PWR
   statement: >-
     The voltage regulation subsystem shall convert the battery input (11-14V) to regulated
     DC outputs (5V, 3.3V, 12V) with regulation within ±5% across temperature and ripple below
@@ -155,7 +155,7 @@ After Claude generates L1 requirements, verify:
 - [ ] Each L1 specifies acceptance criteria, not design approach
 - [ ] Rationale explains subsystem responsibility and trade-offs
 - [ ] `parent_ids` links to the parent L0
-- [ ] `domain` and `topic` (subsystem code) are filled in correctly
+- [ ] `domain` and `topic` (topic code) are filled in correctly
 - [ ] `dependencies` links to sibling L1s where relevant
 
 ## Refining the Output
@@ -178,13 +178,13 @@ After creating L1 requirements:
 
 1. Have domain experts (thermal engineer, power engineer, etc.) review L1 for their subsystem
 2. Ensure L1s are consistent and non-conflicting
-3. Update `status` to APPROVED when team agrees
-4. Use **L2 Specification Prompt Kit** to detail each L1 into design specs
-5. Run traceability validator to verify complete hierarchy
+3. Update `status` to `approved` when team agrees
+4. Detail each L1 into L2 design specs (an L1 → L2 prompt kit is not yet available)
+5. Check the hierarchy (`parent_ids`) by review; a traceability validator is planned
 
 ---
 
 **Example Files**:
 - `L0` requirements: See `docs/requirements/L0/`
-- `L1` requirements: See `docs/requirements/L1/`
-- Detailed instruction: See `../../ai/instruction_sheet.md`
+- `L1` requirements: `docs/requirements/L1/` (no entries yet)
+- Detailed instruction: See `../instruction_sheet.md`

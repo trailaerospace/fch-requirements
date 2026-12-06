@@ -73,7 +73,7 @@ This ADR records that decision and defines how the FCH connects to the payload L
 The following are **not part of the baseline**:
 - routing payload video or bulk payload data over the SiK telemetry link (ADR 006);
 - an Ethernet switch inside the safety-critical part of the FCH (see Open items);
-- Ethernet links between the compute units (ADR 002 open item 7 is separate).
+- Ethernet links between the compute units (the inter-unit links are defined in ADR 010).
 
 ## Consequences
 

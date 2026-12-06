@@ -4,7 +4,7 @@ status: proposed # proposed | approved | rejected
 requester: name-or-team
 created_on: 2025-09-30
 impacted_requirements:
-  - L1-FC-GNC-0001
+  - L1-FCH-PWR-0001
 change_type: update # add | update | retire
 summary: Short summary
 ---

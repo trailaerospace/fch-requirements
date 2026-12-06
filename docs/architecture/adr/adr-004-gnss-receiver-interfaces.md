@@ -112,7 +112,7 @@ The following are **not decided here** (see Open items): which compute units con
 6. **UART electrical interface**: level conversion, protection and connector (3.3 V LVCMOS, RS-232 or RS-422).
 7. **Vertical accuracy and statistics**: how receiver specifications are turned into a position accuracy requirement with a confidence level (L0-FCH-CRT-0001/0002 open items).
 8. **Loss-of-GNSS behavior**: fallback to inertial/barometric navigation and the handling of an invalid or spoofed solution (HLF-002, HLF-009).
-9. **STM32H7 peripherals**: the availability of enough CAN (FDCAN) and UART peripherals is to be checked once the microcontroller summary is available.
+9. **Microcontroller peripherals**: CAN FD and UART availability is budgeted in ADR 010 and the processor is selected in ADR 012; pin assignment remains open there.
 
 ## Alternatives
 

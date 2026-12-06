@@ -129,7 +129,7 @@ All three units use the same STM32 part, chosen from the candidates above. Expec
 3. **Monitor command set**: meaning of the command pair for each unit, and whether the Monitor also needs a reset or power-disable line to the Primary and Secondary (ADR 002 open items 1 to 3).
 4. **Shared external buses**: whether the Primary and Secondary share the ESC CAN, GNSS/Remote ID CAN and LAN, and how the "no Primary–Secondary communication" rule is enforced.
 5. **Board partitioning**: one board or separate boards, which decides between isolators only and isolators plus RS-422 transceivers.
-6. **Processor selection**: STM32H72x/H73x or STM32H5E/H5F part and package; confirm UART, RTS/CTS, CAN FD and timer availability, temperature grade, and dissimilarity (ADR 002 open item 10).
+6. **Processor selection**: addressed in ADR 012 (STM32H735ZG, conditional on flight software size, with the STM32H5F5ZJ as fallback); pin assignment, RTS/CTS availability and dissimilarity remain open there.
 7. **External discretes**: voltage level, input/output protection, connector, and default states.
 8. **External device integration**: first users of the ports (DAA, others), their protocols, and the safety classification of each.
 

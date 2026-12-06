@@ -122,7 +122,7 @@ The following are **not decided here** (see Open items): which compute unit(s) c
 4. **Link redundancy**: whether a second C2 link is needed for L0-FCH-CRT-0016, and its interface.
 5. **Lost-link detection and behavior**: the timeout, use of RADIO_STATUS/HEARTBEAT, and the behavior when the link is lost (L0-FCH-CRT-0017; candidate ADR).
 6. **Electrical interface**: ESD protection, 5 V supply current limit and switching, and the connector rating for vibration.
-7. **MCU UART resources**: the number of UARTs with RTS/CTS on the chosen STM32 (see STM32H5/H7 product lists in `docs/reference_information/`), shared with the GNSS UART of ADR 004.
+7. **MCU UART resources**: the number of UARTs with RTS/CTS on the processor selected in ADR 012 (UART budget in ADR 010), shared with the GNSS UART of ADR 004.
 8. **Link security**: whether encryption or authentication of commands is required.
 
 ## Alternatives
