@@ -180,22 +180,22 @@ ADRs document major architectural decisions for the FCH project, including conte
 
 ### ADR Structure
 
-Each ADR follows a standard template in `docs/architecture/adr/`:
+Each ADR follows the template `docs/architecture/adr/adr-template.md`:
 
-- **Title**: Clear, specific decision (not broad topics)
+- **Title**: `# ADR NNN: Title` - clear, specific decision (not broad topics)
+- **Date**: `YYYY-MM-DD`
 - **Status**: Proposed, Accepted, Superseded, or Rejected
-- **Context**: Problem statement, key requirements, constraints
-- **Decision**: What was chosen and why
-- **Alternatives**: 2-3 options considered with pros/cons
-- **Consequences**: Positive, negative, and neutral impacts
-- **Related Requirements**: Links to L0/L1/L2 requirements affected
-- **References**: External documentation, standards, links
+- **Context**: Problem statement motivating the decision. Add `### Key Requirements` (L0/L1/L2 IDs) and `### Design Constraints` subsections where useful
+- **Decision**: What is being decided and why
+- **Consequences**: What becomes easier or more difficult. Add alternatives considered, related requirements and references as subsections when useful
 
 ### ADR Naming
 
 Format: `adr-NNN-title-in-kebab-case.md`
 
 Example: `adr-001-control-law-architecture.md`
+
+ADRs live in `docs/architecture/adr/` (there is no ADR index file; the template is the only non-ADR file in the folder).
 
 ### When to Write an ADR
 

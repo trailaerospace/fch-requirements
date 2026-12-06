@@ -27,7 +27,7 @@ This repository manages product requirements for Flight Control Hardware (FCH) f
 │   │   ├── templates/    # Requirement and change request templates
 │   │   ├── glossary.md   # Domain terminology
 │   │   └── taxonomy.md   # Requirement classification
-│   ├── architecture/     # Context diagrams, block diagrams, ADRs
+│   ├── architecture/     # context.md, icd/, diagrams/, adr/
 │   └── verification/     # Test plans, cases, and matrices
 ├── ai/                   # Instruction sheet and prompt kits
 │   ├── instruction_sheet.md

@@ -10,9 +10,11 @@ This file indexes the reference material kept in `docs/reference_information/` a
 | `TC AC_922-001_ISSUE_02.pdf` | Transport Canada AC 922-001, Issue 02 (2025-04-01): RPAS Safety Assurance (methods for demonstrating compliance with Standard 922) | Regulatory guidance |
 | `AIR6110 - Contiguous Aircraft - System Development Process Example.pdf` | SAE AIR6110 (2011-12, reaffirmed 2020-02): Contiguous Aircraft/System Development Process Example (supports ARP4754A; worked example on a braking system) | Industry guidance (SAE) |
 | `ARP5366 - Autopilot, Flight Director, and Autothrust Systems.pdf` | SAE ARP5366 (2001-10, reaffirmed 2017-01): Autopilot, Flight Director, and Autothrust Systems | Industry guidance (SAE) |
-| `ARP94910 - Aerospace - Vehicle Management Systems - Flight Control Design (1).pdf` | SAE ARP94910 (2012-12): Aerospace – Vehicle Management Systems – Flight Control Design, Installation and Test of, Military Unmanned Aircraft, Specification Guide For | Industry guidance (SAE) |
+| `ARP94910 - Aerospace - Vehicle Management Systems - Flight Control Design.pdf` | SAE ARP94910 (2012-12): Aerospace – Vehicle Management Systems – Flight Control Design, Installation and Test of, Military Unmanned Aircraft, Specification Guide For | Industry guidance (SAE) |
 | `Application of SAE ARP4754A to Flight Critical Systems.pdf` | NASA/CR-2015-218982 (2015-11), E. M. Peterson: Application of SAE ARP4754A to Flight Critical Systems | NASA contractor report |
 | `car_901_and_standard_922.md` | CARs (SOR/96-433) sections 901.67–901.96 and Standard 922 (RPAS Safety Assurance): verbatim text with summaries, for requirement review. Retrieved 2026-12-06 | Regulatory extract (derived from the online sources below) |
+| `STM32H5_ProductsList.xlsx` | STMicroelectronics STM32H5 series product selector export (85 part numbers, Arm Cortex-M33 up to 250 MHz): package, core/frequency, FPU, Flash/RAM, timers, ADC/DAC, CAN FD, I2C/I3C/SPI/USART/UART, USB, Ethernet, cryptography and security functions, supply voltage/current, operating temperature range. Exported 2026-12-06 | Component selection data (vendor) |
+| `STM32H7_ProductsList.xlsx` | STMicroelectronics STM32H7 series product selector export (149 part numbers, Arm Cortex-M7 single- and dual-core up to 600 MHz): same parameters as the H5 export plus ITCM/DTCM RAM, 16-bit ADCs, co-processor and NPU fields. Exported 2026-12-06 | Component selection data (vendor) |
 
 ## Online Regulatory Sources
 

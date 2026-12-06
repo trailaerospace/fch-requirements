@@ -10,7 +10,7 @@ This document describes the workflow for collaboration between the **FCH Require
 workspace/
 ├── fch-requirements/              # Systems Engineering focus
 │   ├── docs/requirements/         # YAML requirements (L0/L1/L2)
-│   ├── docs/architecture/         # Block diagrams, ICDs, ADRs
+│   ├── docs/architecture/         # Context, ICDs, diagrams, ADRs
 │   ├── docs/verification/         # Test specs, matrices
 │   └── schemas/                   # Validation schemas
 │
