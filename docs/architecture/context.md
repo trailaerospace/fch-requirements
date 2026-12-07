@@ -7,7 +7,7 @@
 - Constraints: Regulatory (Canadian Aviation Regulations, CAR Standard 922 for the declared operations), power, thermal, environmental envelope.
 
 ## High-level components
-Defined by the high-level functions in `docs/high_level_functions.yaml`:
+Defined by the high-level functions in `docs/functions/high_level_functions.yaml`:
 - Stability & control
 - Navigation solution
 - Power distribution

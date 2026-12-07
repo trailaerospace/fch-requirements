@@ -150,4 +150,4 @@ Low-Level Functions:
 - ADR 001: Use VMS Redundancy Type T2 per ARP94910
 - SAE ARP94910 (2012-12), Tables 3 and 6, sections 3.1.1.3.1, 3.1.3.2, 3.1.3.3
 - AC 922-001 Issue 02 section 4.6(3)
-- `docs/high_level_functions.yaml`, `docs/low_level_functions.yaml`
+- `docs/functions/high_level_functions.yaml`, `docs/functions/low_level_functions.yaml`

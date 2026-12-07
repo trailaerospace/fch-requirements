@@ -28,8 +28,9 @@ This repository manages product requirements for Flight Control Hardware (FCH) f
 │   │   ├── L1/               # System-level requirements
 │   │   ├── L2/               # Hardware design-level requirements
 │   │   └── templates/        # Requirement and change request templates
-│   ├── high_level_functions.yaml   # HLF decomposition
-│   ├── low_level_functions.yaml    # LLF decomposition
+│   ├── functions/
+│   │   ├── high_level_functions.yaml   # HLF decomposition
+│   │   ├── low_level_functions.yaml    # LLF decomposition
 │   ├── architecture/         # context.md, icd/, diagrams/, adr/
 │   └── reference_information/  # Regulations, standards and vendor data (indexed in reference_information.md)
 └── ai/                       # Instruction sheet and prompt kits
