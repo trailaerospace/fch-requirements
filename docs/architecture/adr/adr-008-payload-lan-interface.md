@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. Amended 2026-12-07: LAN architecture (section 7): Primary only on the LAN, managed switch in a separate box, ground commands and payload control over the video/IP radio. Open items 1, 2 and 9 closed.
 
 ## Context
 
@@ -75,6 +75,34 @@ The following are **not part of the baseline**:
 - an Ethernet switch inside the safety-critical part of the FCH (see Open items);
 - Ethernet links between the compute units (the inter-unit links are defined in ADR 010).
 
+### 7. LAN architecture (amendment, 2026-12-07)
+Decided by the decision maker: the **FCH (Primary), the high-speed video/IP radio ("HighSpeed RX/TX") and the payload** share one LAN through a switch. The payload sends video to the radio. **Ground commands** (ADR 009 LAN control input) and **payload–FCH communication** run over the same network.
+
+1. **Only the Primary is on the LAN** (Option A). The Secondary and the Monitor are not connected to the switch, so the switch gives no Primary–Secondary data path and no shared fault point between them (ADR 010). Payload management (HLF-006) and the LAN control input are on the Primary.
+2. **The switch is a separate box**, outside the FCH. It is not part of the FCH hardware or of the FCH requirement set; the FCH requirements on it are stated as interface requirements (items 3 to 6).
+3. **Managed switch with a fixed configuration** (loaded from straps or EEPROM; no configuration access from the network in flight):
+   - **VLANs**: a control VLAN (FCH, radio, payload control) and a video VLAN (payload and radio only), so video never reaches the FCH port; the radio and payload ports carry both VLANs;
+   - **priority (QoS)**: control traffic on the higher-priority queue, video on the lower;
+   - **ingress rate limiting and broadcast-storm protection** on the payload port;
+   - IGMP snooping if multicast video is used (item 5).
+4. **Switch power**: the switch is not powered from the payload supply. Its supply arrangement is chosen so that a switch failure only removes the LAN (Open item 10).
+5. **Switch or radio failure is a loss of the LAN control input.** It is handled by ADR 009: SBUS takes over if present, otherwise the lost-link behavior (L0-FCH-CRT-0017). The FCH detects it by the HEARTBEAT and `MANUAL_CONTROL` timeouts and annunciates it.
+6. **Command priority over the radio**: the video/IP radio must forward command and telemetry traffic ahead of video when its air link is congested (radio selection criterion, Open item 11).
+7. **Command authentication**: MAVLink 2 message signing, or at least source-address filtering, for commands received over the LAN (Open item 8).
+8. **Payload power**: the FCH switches the payload supply with a discrete output, so a hung payload can be power-cycled (LLF-HLF-006-02).
+
+```
+  Ground <=> [Video/IP radio]
+                  | trunk: control VLAN + video VLAN
+        +---------+-----------------------+
+        | Managed Ethernet switch (box)   |
+        | control VLAN: high priority     |
+        | video VLAN:   low priority      |
+        +----+----------------------+-----+
+             | control VLAN         | video VLAN + control VLAN, rate-limited
+        [FCH Primary LAN]      [Payload / EO unit]
+```
+
 ## Consequences
 
 ### Positive
@@ -100,15 +128,18 @@ The following are **not part of the baseline**:
 - The TCP/IP stack and its certification evidence become part of the FCH software scope (L0-FCH-CRT-0015 applies only if containment depends on it).
 
 ### Open items
-1. **Which compute unit is on the LAN**: Primary, Secondary or Monitor, and what happens to payload management if that unit fails (ADR 002).
-2. **Switch**: separate box or on the FCH board; managed or unmanaged; VLAN separation of video and control traffic; IGMP snooping; port count; power source.
+1. ~~**Which compute unit is on the LAN**~~: **Closed (section 7)**: the Primary only. After a Primary failure, payload management and the LAN control input are lost; the payload is not safety-critical, and SBUS remains on every unit (ADR 009). Whether the Secondary's Ethernet PHY and connector are fitted for other configurations (for example the octocopter) is Open item 12.
+2. ~~**Switch**~~: **Closed (section 7)**: separate box, managed, VLAN separation, QoS and rate limiting. Port count, switch product and power source: Open item 10.
 3. **Physical layer**: 100BASE-TX with magnetics, transformerless, or 100BASE-T1 (single pair); connector pinout, cable length, shielding, ESD and isolation.
 4. **Address plan and ports**: subnet, static addresses for the FCH, payloads and video transmitter; MAVLink UDP ports; video destination port.
 5. **Payload data**: list of payload data types, rates and protocols the FCH must collect, store (LLF-HLF-007-03 flight log) or relay; budget for MCU load.
 6. **Video stream parameters**: codec (H.264/H.265), resolution, frame rate, bitrate, RTP vs RTSP, and SPS/PPS repetition (`config-interval`) for receivers joining mid-stream.
 7. **Time synchronization**: whether PTP is used, with the FCH as master derived from GNSS/PPS (ADR 005), and the accuracy needed for geotagging.
 8. **Network security**: whether payload or video traffic must be authenticated or encrypted, and how the FCH rejects commands from unexpected LAN nodes.
-9. **Payload command path from the ground**: payload commands arrive over the SiK C2 link (ADR 006) unless the video transmitter also carries a bidirectional IP link; to be decided with the video transmitter.
+9. ~~**Payload command path from the ground**~~: **Closed (section 7)**: the video/IP radio carries a bidirectional IP link; ground commands and payload commands use the LAN. The SiK link (ADR 006) remains for telemetry and commands.
+10. **Switch box definition**: port count, switch product, power source (not the payload supply; for example from the vehicle power distribution), environmental qualification, VLAN and QoS configuration, and how the configuration is controlled.
+11. **Video/IP radio selection**: bidirectional IP link, QoS for command and telemetry traffic, latency for `MANUAL_CONTROL`, and behavior when the air link is congested.
+12. **Secondary Ethernet**: whether the Secondary's PHY and connector are fitted (unconnected in the baseline) for future configurations, and if it is ever connected, port isolation between the Primary and the Secondary on the switch (ADR 010).
 
 ## Alternatives
 

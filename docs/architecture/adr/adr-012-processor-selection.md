@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed. Criterion M2 amended by ADR 014 (2026-12-07); the selection is unchanged.
+Proposed. Criterion M2 amended by ADR 014 (2026-12-07); the selection is unchanged. Criterion M9 assessed against a PX4 benchmark (2026-12-07): **M9 is not met by the STM32H735ZG if the flight software is PX4-sized**; see "Flash and RAM assessment". The decision below is unchanged until Open item 1 is closed.
 
 ## Context
 
@@ -124,6 +124,41 @@ Scores 1 (weak) to 3 (strong), multiplied by the weight.
 | W6 Flight-controller use (1) | 2: STM32H7 family used in flight controllers (H753 on Pixhawk 6X) | 2 | 1: newer family | 1 |
 | **Total** | **9 + 4 + 6 + 2 + 2 + 2 = 25** | 9 + 2 + 6 + 2 + 2 + 2 = 23 | 3 + 6 + 6 + 2 + 2 + 1 = 20 | 20 (and only 105 °C) |
 
+## Flash and RAM assessment (2026-12-07)
+
+This section records the discussion of the flash and RAM criterion (M9) after the selection, using the PX4 flight stack as a size benchmark (decision maker's choice of benchmark).
+
+### Benchmark: PX4 build size
+| PX4 build | Flash used | Source |
+|---|---|---|
+| `px4_fmu-v6x_default` (Pixhawk 6X, STM32H753, 2 MB flash), recent main, simulator module disabled | 1 964 168 B of a 1920 KB linker region (99.9 %) | PX4 forum build log |
+| Same target, another build | 1 990 348 B; overflows the 1920 KB region by 24 KB | PX4 forum build log |
+| `px4_fmu-v2_default` (Pixhawk 1, 1 MB usable) | At the 1 MB limit; modules must be removed to build | PX4 binary-size documentation; MathWorks |
+
+- The 1920 KB application region is 2 MB less 128 KB, probably the first flash sector reserved for the PX4 bootloader (not confirmed in a source).
+- MathWorks reports that the PX4 code size grew again in v1.16.1. PX4 and MathWorks recommend airframe-specific build targets (for example multicopter-only) to reduce size; **no published size was found for those targets**.
+- **No RAM figure was found** for PX4 builds.
+- The benchmark is pessimistic for the FCH: the default build contains drivers and modules for many boards and airframes that the FCH would not carry. The Monitor software (comparison and health logic) is expected to be much smaller; with one part on all units (M1), the Primary's software sets the size.
+
+### Result against M9
+M9 asks for 50 % spare. Read as "used ≤ 2/3 of the flash", the budget is about 683 KB on a 1 MB part; read as "at least half of the flash free", it is 512 KB. The reading is to be fixed in Open item 1.
+
+| Processor | Internal flash / RAM | PX4-sized software (≈ 2 MB) |
+|---|---|---|
+| STM32H735ZG (selected) | 1 MB / 564 KB | **Does not fit**, even without spare |
+| STM32H5F5ZJ (fallback) | 4 MB / 1.5 MB | Fits with about 50 % spare, leaving room for a bootloader |
+| STM32H735ZG + external Octo-SPI NOR flash | 1 MB + external / 564 KB | Fits only if most of the code executes from external flash (slower, cache-dependent, more verification evidence); the H735 can decrypt external code on the fly (OTFDEC) |
+
+The software-loading choices of ADR 017 add to the flash need: a bootloader and A/B image slots halve the space for the application if both slots are internal.
+
+**Consequence for this decision.** If the flight software is PX4-sized, M9 is not met by the STM32H735ZG, and under decision 3 the selection changes to the **STM32H5F5ZJ**, after its processing-load check (W1, C5). This check matters: PX4 normally runs on double-precision Cortex-M7 parts, and the H5F5ZJ is a 250 MHz Cortex-M33 with a single-precision FPU. A multicopter-only build size, measured from the linker output, is needed before the change is made (Open item 1).
+
+### External memory interfaces
+The ST product lists show **SD/MMC and Octo-SPI** on the STM32H735ZG, STM32H725ZG, STM32H5F5ZJ and STM32H5F4ZJ (number of instances not given in the lists; to be confirmed in the datasheets). External storage is therefore possible with either processor:
+- **Software storage**: a separate serial NOR flash on the Octo-SPI of the Primary and of the Secondary (one per unit, in its own power domain, not shared). Proposed use: second image slot, backup image and configuration data, with the code running from internal flash; execution from external flash only if the code exceeds internal flash.
+- **Log storage**: the log is not safety-critical. The decision maker wants all three units' logs on one removable SD card. An SD card has a single host, so it is proposed that the card is on the **Monitor's SDMMC**, with the Primary and the Secondary sending log records over Links A and B at the lowest priority and a limited rate (no Primary–Secondary path, ADR 010; logging must not affect the Monitor's checks, L0-FCH-CRT-0010). The added link traffic counts in the data budget of ADR 016. This is a proposal, to be decided in a storage ADR.
+- SDMMC does not use an SPI port, so the SPI budget (M6) is unchanged by the SD card.
+
 ## Decision
 
 1. The selection criteria above (M1 to M10 mandatory, W1 to W6 weighted, C1 to C5 checked after selection) are the criteria for the FCH processor.
@@ -142,7 +177,7 @@ Scores 1 (weak) to 3 (strong), multiplied by the weight.
 ✅ The criteria are recorded, so the choice can be re-checked when the software size or environment is known.
 
 ### Negative
-⚠️ **1 MB internal flash is the main risk.** If the flight software is based on a general-purpose open-source flight stack, its build may exceed 1 MB; this has not been checked here. The fallback (STM32H5F5ZJ) has less processing power.
+⚠️ **1 MB internal flash is the main risk.** Against the PX4 benchmark (≈ 2 MB for the Pixhawk 6X default build), PX4-sized software does not fit the STM32H735ZG (see "Flash and RAM assessment"). The fallback (STM32H5F5ZJ) has the flash but less processing power; external Octo-SPI flash is the alternative on the H735.
 ⚠️ **Identical processors on all three units** share common-mode failures (silicon errata, toolchain, shared software). ADR 002 open item 10 (dissimilarity) remains open and is made more pressing by this decision.
 ⚠️ The H735ZG has no TrustZone or product-state lifecycle (as in the H5 family); secure boot and debug lock rely on the H7 readout protection and option bytes.
 ⚠️ The UART count in the ST list may include low-power UARTs, and RTS/CTS pins depend on the package; C1 may reduce the usable count.
@@ -153,7 +188,8 @@ Scores 1 (weak) to 3 (strong), multiplied by the weight.
 - The ST list gives "Advanced Motor Control Timers" as "-" for the H72x/H73x parts; the PWM timer channels available in LQFP144 are to be confirmed in C1.
 
 ### Open items
-1. **Flight software size and load estimate** (M9, W1, C5): decides between the STM32H735ZG and the STM32H5F5ZJ.
+1. **Flight software size and load estimate** (M9, W1, C5): decides between the STM32H735ZG and the STM32H5F5ZJ. Benchmark: PX4. Next steps: measure the flash and RAM use of a multicopter-only PX4 build (for example `px4_fmu-v6x_multicopter`) from the linker output; fix the reading of "50 % spare"; add the bootloader and image slots of ADR 017; run the processing-load check of the STM32H5F5ZJ if the H735ZG does not fit.
+9. **Storage ADR**: log SD card (proposed on the Monitor's SDMMC) and Octo-SPI flash on the Primary and the Secondary; number of SDMMC and Octo-SPI instances on LQFP144 for both processors (C1).
 2. **Pin assignment** in STM32CubeMX for LQFP144 (C1), including RTS/CTS for telemetry and the external UART, and SBUS RX inversion (C2).
 3. **Ordering code** for the 125 °C grade and confirmation of the temperature definition (ambient or junction) in the datasheet.
 4. **Errata and certification material** (C3, C4): errata sheet review; ST safety documentation; longevity programme.
@@ -197,3 +233,6 @@ High-Level Functions:
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - ADR 003 to ADR 011 (interface needs used in the criteria)
 - STM32H5 and STM32H7 product lists (docs/reference_information); ST AN2606 Rev 71; PX4 Pixhawk 6X page
+- ADR 016: Inter-Processor Data Link Interface on the Card: UART or SPI (Open Decision)
+- ADR 017: Software Loading of the Three Processors in Production and in the Field (Open Decision)
+- PX4 benchmark (flash size): PX4 forum, "Region `flash' overflowed by 18972 bytes (make px4_fmu_v6x)", https://discuss.px4.io/t/region-flash-overflowed-by-18972-bytes-make-px4-fmu-v6x/48209; PX4 forum, "Can't build SIH firmware for ARKV6X", https://discuss.px4.io/t/cant-build-sih-firmware-for-arkv6x/41766; PX4 docs, "Binary Size Profiling", https://docs.px4.io/main/en/debug/binary_size_profiling.html; MathWorks, "Troubleshooting Flash Overflow", https://mathworks.com/help/uav/px4/ug/troubleshooting-flash-overflow-px4.html

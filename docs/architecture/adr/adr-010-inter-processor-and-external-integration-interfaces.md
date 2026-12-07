@@ -96,7 +96,7 @@ All three units use the same STM32 part, chosen from the candidates above. Expec
 |---|---|---|
 | CAN FD (3) | CAN#1 motor control (ADR 013, ADR 014: Primary always; Secondary only in the octocopter configuration); CAN#2 low speed (ADR 015: GNSS, Remote ID, CAN telemetry and command input, external devices); third controller not assigned | CAN#1 listen-only, TX not wired (ADR 014); CAN#2 low speed (ADR 015); third controller: possible second listen input for the octocopter (ADR 014 open item 1) |
 | UART | Link to Monitor (1); SBUS in (ADR 009); GNSS fallback (ADR 004); telemetry radio on the unit that hosts it (ADR 006); external UART port (1); debug console | Links A and B (2); SBUS in (ADR 009); debug console |
-| Ethernet (1) | Payload LAN on the unit that hosts it (ADR 008) | - |
+| Ethernet (1) | Payload LAN on the Primary only (ADR 008 section 7); Secondary not connected to the LAN | - |
 | GPIO / timers | Alive out, Monitor alive in, command pair in; 2 external discretes; PPS in (ADR 005); PWM out (ADR 003) | 2 alive in, 2 alive out, 2 command pairs out; PPS in |
 
 ## Consequences
