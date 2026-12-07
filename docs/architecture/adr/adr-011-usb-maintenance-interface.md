@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. **Extended by ADR 017** (2026-12-07): software loading in production and through the external USB-C port is an open decision in ADR 017, with P2 (SWD for bootloader and option bytes, USB for the application) and O2 (FCH bootloader in each processor, through the hub) proposed. Until ADR 017 is decided, this ADR remains the baseline.
 
 ## Context
 
@@ -40,6 +40,8 @@ The FCH has three compute units using the same STM32 processor (ADR 002, ADR 010
 ## Decision
 
 ### 1. Programming through per-processor debug ports
+
+> **ADR 017 (open decision).** If P2 is selected, the debug ports load only the FCH bootloader and the option bytes in production, and the application is loaded over USB. The debug ports remain for recovery and development in all options.
 1. Each of the Primary, Secondary and Monitor has **its own SWD debug connector** (SWDIO, SWCLK, NRST, target voltage reference, GND, optional SWO). The three are independent: no shared debug bus, no daisy chain, so each processor is programmed, verified and debugged separately.
 2. The debug connectors are **internal** (accessible with the enclosure open or through a covered maintenance access), not on the external flight connectors.
 3. **Each processor's BOOT pin is held in the normal-boot state by a resistor** and is not routed to an external connector. The boot-address option bytes are set so that the processor runs the application. The ROM bootloader (USB DFU, UART, CAN) is therefore not entered in normal use.
@@ -49,7 +51,7 @@ The FCH has three compute units using the same STM32 processor (ADR 002, ADR 010
 5. The FCH has **one external USB 2.0 full-speed device port** for maintenance, on a connector with a cover or cap (connector type in Open items).
 6. **An on-board USB hub connects the port to the USB device controller of each processor** (USB FS on PA11/PA12). Each processor appears to the maintenance computer as **its own USB device**, so each is accessed separately, and no processor relays another processor's maintenance data. USB is host-centric, so the hub gives no data path between the Primary and the Secondary (ADR 010).
 7. **The hub and USB transceivers are powered only from the maintenance computer's VBUS.** With no cable connected (in flight), the hub is unpowered. Each processor's USB pins are protected against ESD and against back-powering from or into an unpowered hub.
-8. Each processor enumerates as a **USB CDC (virtual serial port) device carrying MAVLink 2**, so standard ground tools can be used for parameters, logs and status.
+8. Each processor enumerates as a **USB CDC (virtual serial port) device carrying MAVLink 2**, so standard ground tools can be used for parameters, logs and status. *ADR 017: each processor reads its role from hardware strap pins and reports it in its USB descriptor, so the host can tell the three devices apart.*
 
 ### 3. Maintenance mode
 9. Each processor detects **VBUS presence** on a GPIO (through a divider and protection). Maintenance mode is entered only when **all** of these are true: VBUS present, the vehicle disarmed, on the ground (not in flight by the FCH's own state), and an explicit command from the maintenance tool.
@@ -59,7 +61,7 @@ The FCH has three compute units using the same STM32 processor (ADR 002, ADR 010
 13. Leaving maintenance mode (command or cable removal) restarts the processor in normal mode.
 
 The following are **not part of the baseline**:
-- software loading through USB (ROM bootloader DFU or an application-level loader); programming is through the debug ports;
+- software loading through USB (ROM bootloader DFU or an application-level loader); programming is through the debug ports; *ADR 017: reopened as open decision D2; an FCH bootloader loading signed images through the hub (O2) is proposed.*
 - USB host mode (FCH reading from USB storage);
 - maintenance access through the payload LAN (ADR 008) or the telemetry link (ADR 006).
 
@@ -86,12 +88,12 @@ The following are **not part of the baseline**:
 - The debug ports can also be used for production test and for software-level debugging during development.
 
 ### Open items
-1. **Connector**: type of the external USB connector (sealed USB-C, circular connector with USB, or maintenance harness), cover, and position on the enclosure.
+1. **Connector**: type of the external USB connector (sealed USB-C, circular connector with USB, or maintenance harness), cover, and position on the enclosure. *ADR 017: if USB-C is used, it needs 5.1 kΩ Rd pull-downs on CC1 and CC2 so that a USB-C host supplies VBUS to the hub, and D+/D− of both orientations connected together.*
 2. **Debug connector**: pinout and type for the SWD connectors, and the access arrangement (internal header or covered access port).
-3. **Readout and debug protection**: H7 readout protection level or H5 product state after production, and how a unit is re-programmed after protection is set.
+3. **Readout and debug protection**: H7 readout protection level or H5 product state after production, and how a unit is re-programmed after protection is set. *Also decides whether the ROM bootloader (ADR 017 option O1) can write with protection set.*
 4. **Maintenance tool authentication**: whether configuration changes need authentication, and which parameters are locked (for example, Remote ID).
 5. **Ground-state determination**: the criteria used to allow maintenance mode (disarmed, no motion, altitude, ground contact).
-6. **Software loading process**: field loading procedure, tools, and how the loaded configuration is recorded and verified per processor.
+6. **Software loading process**: field loading procedure, tools, and how the loaded configuration is recorded and verified per processor. *Moved to ADR 017 (open decisions D1 and D2).*
 7. **USB electrical design**: hub part, VBUS-only power of the hub, protection of each MCU's USB pins when the hub is unpowered, and VBUS sensing pins.
 
 ## Alternatives
@@ -108,7 +110,7 @@ These were assessed by the author of this ADR for review and were not stated by 
 
 ### Alternative 3: Software loading through USB (ROM bootloader DFU or application loader)
 - **Pros**: field loading without opening the unit or using a debug probe; AN2606 confirms USB DFU on both candidate families.
-- **Cons**: requires a controlled way to enter the bootloader (BOOT pin or option bytes, or an application-level loader); a larger attack and error surface; not needed given the decision to program through the debug pins.
+- **Cons**: requires a controlled way to enter the bootloader (BOOT pin or option bytes, or an application-level loader); a larger attack and error surface; not needed given the decision to program through the debug pins. *(ADR 017 assesses this in detail as options O1 and O2 and proposes O2.)*
 
 ### Alternative 4: Maintenance over the payload LAN
 - **Pros**: no extra connector; Ethernet speed.
@@ -132,6 +134,7 @@ Low-Level Functions:
 - L0-FCH-CRT-0010: Non-safety-critical systems, equipment and payload do not adversely affect safety-critical systems
 
 ## References
+- ADR 017: Software Loading of the Three Processors in Production and in the Field (Open Decision)
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - ADR 003: Use CAN Bus with Optional PWM Output for Motor (ESC) Control in Multirotor Configurations
 - ADR 007: Remote ID Broadcast Module Interface
