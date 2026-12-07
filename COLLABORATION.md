@@ -10,9 +10,10 @@ This document describes the workflow for collaboration between the **FCH Require
 workspace/
 ├── fch-requirements/              # Systems Engineering focus
 │   ├── docs/requirements/         # YAML requirements (L0/L1/L2)
-│   ├── docs/architecture/         # Block diagrams, ICDs, ADRs
-│   ├── docs/verification/         # Test specs, matrices
-│   └── schemas/                   # Validation schemas
+│   ├── docs/functions/           # YAML list of requirements (High Level/Low Level)
+│   ├── docs/architecture/         # Context, ICDs, diagrams, ADRs
+│   ├── docs/verification/         # Test specs, matrices (planned)
+│   └── schemas/                   # Validation schemas (planned)
 │
 └── fch-hardware-design/           # Hardware design focus
     ├── schematics/                # KiCAD/Altium schematics
@@ -26,10 +27,10 @@ workspace/
 
 ### From Requirements → Design
 
-In requirement YAML files, use the `implementation_refs` field to link to design artifacts:
+In L2 requirement entries, use the optional `implementation_refs` field (see `docs/requirements/templates/requirement.template.yaml`) to link to design artifacts:
 
 ```yaml
-id: L2-FCH-PSU-0015
+id: L2-FCH-PWR-0015
 title: Primary 5V regulation
 statement: The primary 5V output shall maintain ±5% under 100mA load step.
 implementation_refs:
@@ -47,10 +48,8 @@ implementation_refs:
   - type: simulation
     repo: fch-hardware-design
     path: analysis/psu_load_transient_v2.1.cir
-verification_refs:
-  - repo: fch-hardware-design
-    type: test_procedure
-    path: test_procedures/psu_regulation_test.md
+test_refs:
+  - fch-hardware-design/test_procedures/psu_regulation_test.md
 ```
 
 **Guidelines**:
@@ -66,10 +65,10 @@ In design documentation (schematics, component datasheets, test procedures), ref
 **In KiCAD schematic labels or comments**:
 ```
 U15: TPS5130 Regulator
-   Implements: L2-FCH-PSU-0015, L2-FCH-PSU-0016
-   Input: 12V from J1 (L2-FCH-PSU-0001)
-   Output: 5V ±5% (see L2-FCH-PSU-0015 acceptance criteria)
-   Protection: Soft-start (L2-FCH-PSU-0018)
+   Implements: L2-FCH-PWR-0015, L2-FCH-PWR-0016
+   Input: 12V from J1 (L2-FCH-PWR-0001)
+   Output: 5V ±5% (see L2-FCH-PWR-0015 acceptance criteria)
+   Protection: Soft-start (L2-FCH-PWR-0018)
 ```
 
 **In test procedures**:
@@ -77,15 +76,15 @@ U15: TPS5130 Regulator
 # PSU Regulation Load Transient Test
 
 **Verifies**: 
-- L2-FCH-PSU-0015: Primary 5V regulation
-- L2-FCH-PSU-0017: Load transient response
+- L2-FCH-PWR-0015: Primary 5V regulation
+- L2-FCH-PWR-0017: Load transient response
 
 **Setup**:
-1. Connect 12V ±10% input (source per L2-FCH-PSU-0001)
+1. Connect 12V ±10% input (source per L2-FCH-PWR-0001)
 2. Load: 100mA electronic load with 10mA/µs step
 3. Measure: 5V output voltage, capture on oscilloscope
 
-**Acceptance Criteria** (from L2-FCH-PSU-0015):
+**Acceptance Criteria** (from L2-FCH-PWR-0015):
 - Voltage deviation <±5% (target 4.75V–5.25V)
 - Recovery time <500µs
 
@@ -95,7 +94,7 @@ U15: TPS5130 Regulator
 
 **Guidelines**:
 - Include requirement ID in comments near implementing components
-- Reference full requirement ID (e.g., `L2-FCH-PSU-0015`)
+- Reference full requirement ID (e.g., `L2-FCH-PWR-0015`)
 - Update when component or value changes
 - One requirement ID per component (or one per significant modification)
 
@@ -107,7 +106,7 @@ U15: TPS5130 Regulator
 1. Write L0 requirement (mission need)
 2. Decompose to L1 (subsystem allocation)
 3. Decompose to L2 (design-level spec)
-4. Validate with `tools/generate_traceability.py`
+4. Check traceability (`parent_ids`) by review; `tools/generate_traceability.py` is planned
 5. Create PR with requirement YAML
 
 **Step 2: Design Review** (Shared)
@@ -129,8 +128,8 @@ U15: TPS5130 Regulator
 
 **Step 5: Verification** (Test Team)
 17. Run test procedures in lab or simulation
-18. Update requirement status: IMPLEMENTED → VERIFIED
-19. Log test results and any deviations
+18. Log test results (date, result) and any deviations in the requirement's `notes`
+19. Raise a change request if a requirement cannot be met
 
 ### Scenario 2: Design Feedback Loop
 
@@ -141,22 +140,39 @@ U15: TPS5130 Regulator
    - Specified component is unavailable
    - Specified tolerance is too tight to achieve reliably
    
-2. **Create change request** in `docs/requirements/changes/change_request_template.yml`:
-   ```yaml
-   id: CR-2024-001
-   requirement_id: L2-FCH-PSU-0015
-   title: TPS5130 regulator spec requires clarification
-   issue: |
-     The requirement specifies ±5% regulation under 100mA load step.
-     TPS5130 datasheet (page 3) shows ±7% typical. Need to clarify:
-     - Is ±5% hard requirement or target?
-     - Should we upgrade to TPS7130 (better spec)?
-     - Or is ±7% acceptable for this application?
-   proposed_change: |
-     Change requirement to: "5V output shall maintain ±7% under 100mA load step
-     when using TPS5130 regulator. For applications requiring <±5%, upgrade to
-     TPS7130-25mA or equivalent."
-   impact: Implementation in-progress; small change to component selection/cost
+2. **Create change request** by copying `docs/requirements/templates/change_request.template.md`:
+   ```markdown
+   ---
+   id: CR-2024-0001
+   status: proposed # proposed | approved | rejected
+   requester: hardware-design-team
+   created_on: 2024-01-15
+   impacted_requirements:
+     - L2-FCH-PWR-0015
+   change_type: update # add | update | retire
+   summary: TPS5130 regulator spec requires clarification
+   ---
+
+   ## Background
+   The requirement specifies ±5% regulation under 100mA load step.
+   TPS5130 datasheet (page 3) shows ±7% typical. Need to clarify:
+   - Is ±5% hard requirement or target?
+   - Should we upgrade to TPS7130 (better spec)?
+   - Or is ±7% acceptable for this application?
+
+   ## Proposed change
+   Change requirement to: "5V output shall maintain ±7% under 100mA load step
+   when using TPS5130 regulator. For applications requiring <±5%, upgrade to
+   TPS7130-25mA or equivalent."
+
+   ## Impact analysis
+   - Upstream (parents): L1-FCH-PWR-0001
+   - Downstream (children): none
+   - Verification impact: load transient test limits change
+   - Risks and mitigations: implementation in progress; small change to component selection/cost
+
+   ## Decision
+   TBD
    ```
 
 3. **Systems Engineering reviews**:
@@ -165,7 +181,7 @@ U15: TPS5130 Regulator
    
 4. **If approved**: 
    - Update requirement YAML with rationale for change
-   - Update status to reflect approval
+   - Update the change request `status` to `approved` and the requirement's `modified_on`
    - Notify designer; design proceeds with updated requirement
 
 ### Scenario 3: Test-Driven Verification
@@ -180,7 +196,7 @@ U15: TPS5130 Regulator
    ```markdown
    # Test: PSU Output Regulation
    
-   **Requirement**: L2-FCH-PSU-0015
+   **Requirement**: L2-FCH-PWR-0015
    **Acceptance**: 5V ±5% under 100mA load step
    
    **Procedure**:
@@ -191,16 +207,16 @@ U15: TPS5130 Regulator
    ```
 
 3. **Updates requirements repo**:
-   - In `L2-FCH-PSU-0015.yml`, adds `test_refs`:
+   - On requirement `L2-FCH-PWR-0015` (in its L2 `.yaml` file), adds `test_refs`:
    ```yaml
    test_refs:
-     - path: fch-hardware-design/test_procedures/psu_regulation_test.md
-       method: TEST
-       result: PASS (2024-01-20)
+     - fch-hardware-design/test_procedures/psu_regulation_test.md
+   notes:
+     - "Verified by test, PASS (2024-01-20)"
    ```
 
 4. **Runs test** (lab, simulation, design review)
-5. **Logs results**; if PASS, updates requirement status to VERIFIED
+5. **Logs results** in the requirement's `notes`; a requirement with passing `test_refs` counts as verified
 
 ### Scenario 4: Release Synchronization
 
@@ -214,9 +230,9 @@ U15: TPS5130 Regulator
 
 2. **Update implementation_refs** to point to release versions:
    - If design repo is also versioned, pin commits/tags
-   - Ensure all IMPLEMENTED requirements point to v1.0.0 artifacts
+   - Ensure all `implementation_refs` point to v1.0.0 artifacts
 
-3. **Regenerate verification matrix**:
+3. **Regenerate verification matrix** (once the planned traceability tool exists):
    ```bash
    python tools/generate_traceability.py --output docs/verification/matrices/v1.0.0_traceability.md
    ```
@@ -249,19 +265,22 @@ U15: TPS5130 Regulator
 
 ### Release / Major Milestone
 - Freeze requirements baseline
-- Verify all APPROVED requirements are IMPLEMENTED or have waivers
-- Verify all IMPLEMENTED requirements are VERIFIED or have test plans
+- Verify all `approved` requirements have `implementation_refs` (L2) or waivers
+- Verify all implemented requirements have passing `test_refs` or test plans
 - Tag both repos with synchronized version
 - Generate release verification report
 
 ## Tools and Scripts
 
-### Traceability Matrix Generation
+### Traceability Matrix Generation (planned)
+
+The scripts in this section are planned and not yet in the repository.
+
 ```bash
 cd fch-requirements
 python tools/generate_traceability.py \
   --output docs/verification/matrices/traceability.md \
-  --include-status IMPLEMENTED,VERIFIED \
+  --include-status approved \
   --show-coverage
 ```
 
@@ -272,7 +291,7 @@ python tools/generate_traceability.py \
 - Status
 - Implementation paths (from `implementation_refs`)
 - Test procedures (from `test_refs`)
-- Coverage: ✓ (VERIFIED), ◐ (IMPLEMENTED), ✗ (DRAFT)
+- Coverage: ✓ (passing `test_refs`), ◐ (`implementation_refs` only), ✗ (neither)
 
 ### Cross-Repository Validation (Future)
 ```bash
@@ -288,9 +307,9 @@ Validates:
 - All design artifacts mention valid requirement IDs
 - No orphaned requirements or implementations
 
-### Requirement Change Validation
+### Requirement Change Validation (planned)
 ```bash
-python tools/validate_change_requests.py --status PENDING
+python tools/validate_change_requests.py --status proposed
 ```
 
 Lists all pending change requests and suggests next actions.
@@ -307,7 +326,7 @@ Lists all pending change requests and suggests next actions.
 
 ✅ **Maintain traceability**:
 - Ensure every L2 has an L1 parent, every L1 has an L0 parent
-- Keep `related_requirements` updated as specs evolve
+- Keep `parent_ids` and `dependencies` updated as specs evolve
 - Regenerate traceability matrix monthly
 
 ✅ **Collaborate on design decisions**:
@@ -364,16 +383,16 @@ Lists all pending change requests and suggests next actions.
 | Topic | Channel | Owners |
 |-------|---------|--------|
 | New requirement discussion | GitHub Discussions (requirements repo) | Systems Engineering |
-| Design feasibility issue | Change Request in `docs/requirements/changes/` | Designer + Systems Engineer |
+| Design feasibility issue | Change request (from `docs/requirements/templates/change_request.template.md`) submitted with the PR | Designer + Systems Engineer |
 | Test failure or deviation | GitHub Issue (requirements repo, label: `verification`) | Test Engineer + Designer |
 | Design artifact update | PR comment in design repo (mention `fch-requirements`) | Designer |
 | Release coordination | Project board (track both repos) | Release Manager |
-| Cross-team process improvement | Meeting notes in `docs/meta/` | Leadership |
+| Cross-team process improvement | Meeting notes in `docs/meta/` (to be created) | Leadership |
 
 ## Example: Complete Workflow Trace
 
 **Day 1: Requirement Authoring**
-1. Systems engineer writes L2-FCH-PSU-0015 (5V regulation spec)
+1. Systems engineer writes L2-FCH-PWR-0015 (5V regulation spec)
 2. Creates PR in requirements repo
 3. Hardware designer reviews, asks for clarification on load transient spec
 4. Systems engineer updates acceptance criteria: "recovery <500µs"
@@ -381,7 +400,7 @@ Lists all pending change requests and suggests next actions.
 
 **Day 2: Design Phase**
 6. Hardware designer selects TPS5130 regulator (matches L2 spec)
-7. Adds "Implements L2-FCH-PSU-0015" to schematic label near U15
+7. Adds "Implements L2-FCH-PWR-0015" to schematic label near U15
 8. Creates draft layout, routes power delivery traces
 9. Updates requirements repo `implementation_refs` → schematic file path
 
@@ -393,12 +412,12 @@ Lists all pending change requests and suggests next actions.
 **Day 7: Lab Test**
 13. Test engineer builds prototype, runs load transient test per procedure
 14. Oscilloscope capture: peaks at 4.92V, recovers in 420µs ✓
-15. Updates requirement YAML: `status: VERIFIED`, adds test date and results
-16. Requirement now shows in traceability matrix as ✓ VERIFIED
+15. Updates requirement YAML: adds the procedure to `test_refs` and the test date and result to `notes`
+16. Requirement now shows in traceability matrix as ✓ (verified)
 
 **Week 2: Release**
 17. All L0 → L1 → L2 traceability verified
-18. All L2 requirements marked VERIFIED or have documented waivers
+18. All L2 requirements have passing `test_refs` or documented waivers
 19. Both repos tagged `v1.0.0`
 20. Release notes document FCH v1.0.0 satisfies fch-requirements v1.0.0
 
@@ -408,9 +427,9 @@ Lists all pending change requests and suggests next actions.
 
 | Task | Command | Location |
 |------|---------|----------|
-| View traceability | Open `docs/verification/matrices/traceability.md` | requirements |
+| View traceability | Open `docs/verification/matrices/traceability.md` (generated by the planned tool) | requirements |
 | Write new requirement | Use template in `docs/requirements/templates/` | requirements |
-| Propose requirement change | Copy `docs/requirements/changes/template.yml` | requirements |
+| Propose requirement change | Copy `docs/requirements/templates/change_request.template.md` | requirements |
 | Find tests for requirement | Grep `test_refs` in requirement YAML | requirements |
 | Find requirements for component | Grep requirement ID in schematic comments | design |
 

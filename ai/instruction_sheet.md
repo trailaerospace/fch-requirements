@@ -34,58 +34,55 @@ This document provides context and instructions for Claude and other AI assistan
 
 ## Requirement Structure
 
-Each requirement YAML file follows this structure:
+The authoritative structure is `docs/requirements/templates/requirement.template.yaml`. Copy it and fill in every field; do not invent a different layout.
+
+Key fields (see the template for the complete list and allowed values):
 
 ```yaml
-id: L2-FCH-PSU-0001                    # Unique identifier (Level-Domain-Subsystem-Seq)
-title: Primary voltage regulation      # Short title
-statement: |                           # Full requirement statement
-  The 5V primary output shall...
-  - Condition 1
-  - Condition 2
-priority: HIGH                         # HIGH, MEDIUM, LOW
-status: DRAFT                          # DRAFT, APPROVED, IMPLEMENTED, VERIFIED, DEPRECATED
-owner: john.doe@trailaerospace.com    # Primary author/responsible engineer
-implementation_refs:                   # Links to design artifacts
-  - type: schematic
-    path: schematics/psu_v2.1.sch
-    section: Sheet 2
-  - type: component_datasheet
-    path: datasheets/TPS5130_datasheet.pdf
-test_refs:                             # Links to verification test cases
-  - test_psu_regulation_load_transient
-  - test_psu_temperature_coefficient
-rationale: |                           # Why this requirement exists
-  Primary supply regulation is critical because...
-acceptance_criteria: |                 # How verification demonstrates compliance
-  Measured output voltage shall...
-implementation_notes: |                # Design considerations
-  Consider thermal dissipation...
-related_requirements:                  # Traceability up/down
-  - L1-FCH-PSU-0005
-  - L2-FCH-BRD-0010
-verification_method: TEST              # TEST, ANALYSIS, INSPECTION, DESIGN_REVIEW
-change_history:                        # Version tracking
-  - date: 2024-01-15
-    author: jane.smith@trailaerospace.com
-    change: "Updated output tolerance to ±5% per thermal analysis"
+- id: L0-FCH-CRT-0001           # {Level}-{Domain}-{Topic}-{Seq}
+  version: 0.1.0
+  status: proposed              # proposed | approved | retired
+  priority: Must                # Must | Should | Could
+  tier: L0                      # L0 | L1 | L2
+  title: Short, testable requirement title
+  domain: FCH
+  topic: CRT                    # optional subdomain/topic key
+  rationale: Why this is needed
+  statement: >-
+    The ... shall ...
+  acceptance_criteria:
+    - Given ..., when ..., then ... (measurable)
+  verify_method: Test           # Test | Analysis | Inspection | Demonstration
+  parent_ids: []                # upstream requirement IDs (empty for L0)
+  interfaces: []
+  constraints: []               # regulations, standards, physical constraints
+  assumptions: []
+  dependencies: []              # other requirement IDs
+  test_refs: []
+  owner: team-or-person
+  created_on: "YYYY-MM-DD"
+  modified_on: "YYYY-MM-DD"
+  notes: []
+  tags: []
 ```
+
+Each requirement level lives in a **single YAML file containing a list of requirement objects** (no `---` document separators), e.g. `docs/requirements/L0/L0-FCH-SYSTEM.yaml`.
 
 ## Naming Conventions
 
 ### Requirement IDs
-- Format: `{Level}-{Domain}-{Subsystem}-{Sequence}`
+- Format: `{Level}-{Domain}-{Topic}-{Sequence}` (the topic is also stored in the `topic` field)
 - Level: `L0`, `L1`, `L2`
 - Domain: `FCH` (Flight Control Hardware)
-- Subsystem: `PSU` (Power Supply), `THM` (Thermal), `STR` (Structural), `ELM` (Electrical), `BRD` (Board)
+- Topic: `OPS` (Operational/Mission), `PWR` (Power Supply), `THM` (Thermal), `STR` (Structural), `ELM` (Electrical), `BRD` (Board), `INT` (Interfaces), `CRT` (Certification)
 - Sequence: 4-digit zero-padded number (0001, 0002, etc.)
-- Example: `L2-FCH-PSU-0015` → "Level 2, Flight Control Hardware, Power Supply, requirement 15"
+- Example: `L2-FCH-PWR-0015` → "Level 2, Flight Control Hardware, Power Supply, requirement 15"
 
 ### File Names
-- Format: `{subsystem}_{version}.yml`
-- Lowercase with underscores
-- Include version if file is maintained for multiple design revisions
-- Examples: `power_supply_v2.yml`, `thermal_management.yml`, `board_stackup.yml`
+- **Always use the `.yaml` extension for YAML files. Never use `.yml`.** This applies to every YAML file in this repository (requirements, templates and any other); existing files have been renamed accordingly.
+- Requirement files: one file per level, named `{Level}-{Domain}-{Group}.yaml` (e.g. `L0-FCH-SYSTEM.yaml`), placed in `docs/requirements/{Level}/`
+- Templates: `docs/requirements/templates/requirement.template.yaml` (requirements) and `docs/requirements/templates/change_request.template.md` (change requests, Markdown)
+- Do not create one file per requirement or one file per topic for the same level unless asked
 
 ### Function Names
 - Write function names in direct form: imperative verb followed by the object
@@ -95,25 +92,28 @@ change_history:                        # Version tracking
 
 ## Domain Terminology
 
-**Subsystems**:
-- **PSU**: Power Supply Unit (voltage regulation, power distribution)
+**Topics**:
+- **OPS**: Operational/Mission requirements
+- **PWR**: Power Supply (voltage regulation, power distribution)
 - **THM**: Thermal Management (heat dissipation, temperature control)
 - **STR**: Structural (mechanical integrity, vibration resistance, shock protection)
 - **ELM**: Electrical (signal integrity, EMI/EMC, grounding, shielding)
 - **BRD**: Board (PCB design, layer stackup, trace routing, component placement)
+- **INT**: Interfaces (connectors, protocols)
+- **CRT**: Certification (regulatory technical requirements, e.g. CAR Standard 922)
 
-**Verification Methods**:
-- **TEST**: Bench testing or flight testing to measure performance
-- **ANALYSIS**: Finite element analysis, thermal simulation, signal integrity simulation
-- **INSPECTION**: Visual inspection, dimensional verification, continuity checking
-- **DESIGN_REVIEW**: Review of design artifacts (schematics, layouts, BOMs)
+**Verification Methods** (`verify_method`):
+- **Test**: Bench testing or flight testing to measure performance
+- **Analysis**: Finite element analysis, thermal simulation, signal integrity simulation, safety analysis
+- **Inspection**: Visual inspection, dimensional verification, review of design artifacts (schematics, layouts, BOMs)
+- **Demonstration**: Operation of the item to show a capability without detailed measurement
 
-**Requirement Status**:
-- **DRAFT**: Requirement under development, not yet approved
-- **APPROVED**: Reviewed and approved by domain owner, ready for implementation
-- **IMPLEMENTED**: Reflected in design (schematic, layout, BOM)
-- **VERIFIED**: Verification test/analysis completed and passes
-- **DEPRECATED**: No longer applicable; replaced by newer requirement
+**Requirement Status** (`status`):
+- **proposed**: Requirement under development, not yet approved
+- **approved**: Reviewed and approved by domain owner, ready for implementation
+- **retired**: No longer applicable (record the replacement in `notes`)
+
+Implementation and verification progress are not statuses: a requirement is implemented when its `implementation_refs` (L2) point to design artifacts, and verified when its `test_refs` procedures have passed (results recorded in `notes`).
 
 ## AI Responsibilities
 
@@ -124,7 +124,7 @@ When working with this repository, follow these guidelines:
 - Use active voice ("The subsystem shall provide..." not "It is required that...")
 - Be specific and measurable (avoid vague terms like "adequate," "sufficient," "robust")
 - Include acceptance criteria that enable verification
-- Link to implementation artifacts (schematics, datasheets) in `implementation_refs`
+- Link to implementation artifacts (schematics, datasheets) in `implementation_refs` (optional field, used at L2)
 - Decompose L0/L1 into atomic, testable L2 requirements
 - Cross-reference related requirements for traceability
 - Explain the "why" in `rationale` section
@@ -135,7 +135,7 @@ When working with this repository, follow these guidelines:
 - Use ambiguous qualifiers ("may," "could," "hopefully," "should ideally")
 - Create circular dependencies between requirements
 - Orphan requirements without clear L0 or L1 ancestry
-- Add temporary comments; use `implementation_notes` or change history
+- Add temporary comments; use `notes` or the change history
 
 ### Decomposing Requirements
 When breaking down L0 → L1 → L2:
@@ -166,10 +166,9 @@ When running traceability tools, verify:
 ## Prompt Kit Usage
 
 This repository includes prompt kits in `ai/prompt_kits/` for common tasks:
-- **author_requirement.md**: Template for writing new requirements
-- **decompose_l1_to_l2.md**: Guide for breaking down system requirements to design specs
-- **generate_test_cases.md**: Creating verification test cases from requirements
-- **change_request_workflow.md**: Proposing and documenting requirement changes
+- **author_L0_requirement.md**: Template for writing new L0 requirements
+- **decompose_L0_to_L1.md**: Guide for decomposing L0 requirements into L1 requirements (an L1 → L2 kit is not yet available)
+- Change requests use `docs/requirements/templates/change_request.template.md`
 
 **Recommended Workflow**:
 1. Load the relevant prompt kit
@@ -184,22 +183,22 @@ ADRs document major architectural decisions for the FCH project, including conte
 
 ### ADR Structure
 
-Each ADR follows a standard template in `docs/architecture/adr/`:
+Each ADR follows the template `docs/architecture/adr/adr-template.md`:
 
-- **Title**: Clear, specific decision (not broad topics)
+- **Title**: `# ADR NNN: Title` - clear, specific decision (not broad topics)
+- **Date**: `YYYY-MM-DD`
 - **Status**: Proposed, Accepted, Superseded, or Rejected
-- **Context**: Problem statement, key requirements, constraints
-- **Decision**: What was chosen and why
-- **Alternatives**: 2-3 options considered with pros/cons
-- **Consequences**: Positive, negative, and neutral impacts
-- **Related Requirements**: Links to L0/L1/L2 requirements affected
-- **References**: External documentation, standards, links
+- **Context**: Problem statement motivating the decision. Add `### Key Requirements` (L0/L1/L2 IDs) and `### Design Constraints` subsections where useful
+- **Decision**: What is being decided and why
+- **Consequences**: What becomes easier or more difficult. Add alternatives considered, related requirements and references as subsections when useful
 
 ### ADR Naming
 
 Format: `adr-NNN-title-in-kebab-case.md`
 
 Example: `adr-001-control-law-architecture.md`
+
+ADRs live in `docs/architecture/adr/` (there is no ADR index file; the template is the only non-ADR file in the folder).
 
 ### When to Write an ADR
 
@@ -263,30 +262,21 @@ Low-Level Functions:
 |---------|---------|-----|
 | Ambiguous requirement | "Output shall be stable" | "Output voltage shall vary <±5% under 100mA load step" |
 | Over-specification | "Use TPS5130-25mA regulator" | "Output regulator shall provide 5V ±5% at 25mA min load" |
-| Missing traceability | Orphaned L2 requirement | Link to parent L1 and grandparent L0 in `related_requirements` |
+| Missing traceability | Orphaned L2 requirement | Link to the parent L1 in `parent_ids` (the L1 links to its L0) |
 | Circular dependencies | L2-A requires L2-B, L2-B requires L2-A | Restructure to establish clear hierarchy |
 | Unmeasurable criteria | "Acceptable performance" | "Efficiency >90% at 50% load, measured per IEC 60146-6" |
-| Missing verification | Requirement with no `test_refs` or `verification_method` | Add acceptance criteria and choose TEST, ANALYSIS, INSPECTION, or REVIEW |
+| Missing verification | Requirement with no `test_refs` or `verify_method` | Add acceptance criteria and choose Test, Analysis, Inspection, or Demonstration |
 | ADR without context | "We use ADR as the architecture" | Explain the problem motivating the decision and why this solution was chosen over alternatives |
 | ADR too broad | "Overall system architecture" | Focus on a specific decision; use multiple ADRs for different concerns |
 | Stale ADR | ADR marked Accepted but implementation diverged | Update status to Superseded and reference newer ADR |
-
-| Pitfall | Example | Fix |
-|---------|---------|-----|
-| Ambiguous requirement | "Output shall be stable" | "Output voltage shall vary <±5% under 100mA load step" |
-| Over-specification | "Use TPS5130-25mA regulator" | "Output regulator shall provide 5V ±5% at 25mA min load" |
-| Missing traceability | Orphaned L2 requirement | Link to parent L1 and grandparent L0 in `related_requirements` |
-| Circular dependencies | L2-A requires L2-B, L2-B requires L2-A | Restructure to establish clear hierarchy |
-| Unmeasurable criteria | "Acceptable performance" | "Efficiency >90% at 50% load, measured per IEC 60146-6" |
-| Missing verification | Requirement with no `test_refs` or `verification_method` | Add acceptance criteria and choose TEST, ANALYSIS, INSPECTION, or REVIEW |
 
 ## Tips for Success
 
 1. **Start from L0**: Always begin with product/mission requirements, then allocate downward
 2. **Involve specialists**: Domain experts (thermal, power, EMI) should own their subsystem L1/L2
 3. **Iterate early**: Draft requirements in YAML early; get feedback before finalizing
-4. **Test traceability early**: Run validation script frequently to catch gaps
-5. **Document decisions**: Use `rationale` and `implementation_notes` to explain engineering choices
+4. **Test traceability early**: Review `parent_ids` and `dependencies` frequently (a validation script is planned)
+5. **Document decisions**: Use `rationale` and `notes` (and ADRs for architecture decisions) to explain engineering choices
 6. **Keep artifacts linked**: Update `implementation_refs` and `test_refs` as design evolves
 7. **Version requirements**: Tag releases; freeze requirements baseline before implementation
 
@@ -295,7 +285,7 @@ Low-Level Functions:
 For questions about this instruction sheet or requirements workflow:
 - Create a discussion in the GitHub repository
 - Contact: systems-engineering@trailaerospace.com
-- Review `docs/COLLABORATION.md` for detailed cross-team workflows
+- Review `COLLABORATION.md` (repository root) for detailed cross-team workflows
 
 ---
 

@@ -5,38 +5,40 @@ This repository manages product requirements for Flight Control Hardware (FCH) f
 ## Highlights
 
 - Clear requirements structure: L0 → L1 → L2
-- Single-source-of-truth YAML requirements with a JSON Schema
-- Traceability matrix generation and validation via Python
+- Single-source-of-truth YAML requirements, one file per level, following `docs/requirements/templates/requirement.template.yaml`
+- Function decomposition (`docs/high_level_functions.yaml`, `docs/low_level_functions.yaml`) and Architecture Decision Records (`docs/architecture/adr/`)
 - AI instruction sheet and prompt kits to prevent context drift
-- Templates for requirements, change requests, and test cases
+- Templates for requirements and change requests
+- Planned (not yet in the repository): JSON Schema validation and a Python traceability tool
 
 ## Quick Start
 
-- Put L0/L1/L2 requirement YAMLs in `docs/requirements/L{0,1,2}/`
-- Run the traceability tool to validate and build matrices into `docs/verification/matrices/`
+- Add requirements to the single YAML file of their level in `docs/requirements/L{0,1,2}/` (L0: `L0-FCH-SYSTEM.yaml`)
 - Use the AI prompt kits in `ai/prompt_kits/` to draft and decompose requirements consistently
+- Record architecture decisions as ADRs in `docs/architecture/adr/`
+- Planned: a traceability tool (`tools/generate_traceability.py`) to validate links and build matrices into `docs/verification/matrices/`
 
 ## Repository Layout
 
 ```
+├── COLLABORATION.md          # Cross-repository workflow (requirements ↔ design)
 ├── docs/
 │   ├── requirements/
-│   │   ├── L0/           # Mission/product-level requirements
-│   │   ├── L1/           # System-level requirements  
-│   │   ├── L2/           # Hardware design-level requirements
-│   │   ├── templates/    # Authoring templates
-│   │   ├── backlog/      # Open questions and future items
-│   │   ├── changes/      # Change requests and approvals
-│   │   ├── glossary.md   # Domain terminology
-│   │   └── taxonomy.md   # Requirement classification
-│   ├── architecture/     # Context diagrams, block diagrams, ADRs
-│   └── verification/     # Test plans, cases, and matrices
-├── ai/                   # Instruction sheet and prompt kits
-│   ├── instruction_sheet.md
-│   └── prompt_kits/      # Domain-specific prompt templates
-├── schemas/              # JSON Schema for requirement validation
-└── tools/                # Scripts and automation (traceability, validation)
+│   │   ├── L0/               # Mission/product-level requirements (L0-FCH-SYSTEM.yaml)
+│   │   ├── L1/               # System-level requirements
+│   │   ├── L2/               # Hardware design-level requirements
+│   │   └── templates/        # Requirement and change request templates
+│   ├── functions/
+│   │   ├── high_level_functions.yaml   # HLF decomposition
+│   │   ├── low_level_functions.yaml    # LLF decomposition
+│   ├── architecture/         # context.md, icd/, diagrams/, adr/
+│   └── reference_information/  # Regulations, standards and vendor data (indexed in reference_information.md)
+└── ai/                       # Instruction sheet and prompt kits
+    ├── instruction_sheet.md
+    └── prompt_kits/
 ```
+
+Planned, not yet created: `docs/requirements/glossary.md`, `docs/requirements/taxonomy.md`, `docs/verification/`, `schemas/` (JSON Schema) and `tools/` (traceability and validation scripts).
 
 ## Key Concepts
 
@@ -51,7 +53,7 @@ Detailed hardware specifications. Example: "Component U1 (voltage regulator) sha
 
 ## Implementation Workflow
 
-See `docs/COLLABORATION.md` for the detailed workflow on:
+See `COLLABORATION.md` for the detailed workflow on:
 - Cross-repository collaboration with implementation teams
 - Requirement traceability matrix generation
 - Verification and testing workflows
@@ -65,10 +67,10 @@ See `ai/instruction_sheet.md` for:
 - Quality standards for requirements
 
 Use `ai/prompt_kits/` for:
-- Authoring new requirements
-- Decomposing requirements to lower levels
-- Generating test cases
-- Change request workflows
+- Authoring new L0 requirements (`author_L0_requirement.md`)
+- Decomposing L0 requirements into L1 (`decompose_L0_to_L1.md`)
+
+Change requests use `docs/requirements/templates/change_request.template.md`.
 
 ## Prerequisites
 
@@ -85,10 +87,10 @@ This repository uses **Prettier** to enforce consistent YAML formatting.
 
 ## Contributing
 
-1. Create requirements in `docs/requirements/L{0,1,2}/` as YAML files
-2. Run validation: `python tools/scripts/generate_traceability.py`
+1. Add requirements to the YAML file of their level in `docs/requirements/L{0,1,2}/`
+2. Check traceability (`parent_ids`, `dependencies`) by review until the planned `tools/generate_traceability.py` exists
 3. Submit PR with requirement changes
-4. Update traceability matrix after approval
+4. Update traceability after approval
 
 ---
 

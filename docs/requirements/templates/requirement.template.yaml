@@ -1,0 +1,28 @@
+# Template for L0/L1/L2 requirement YAML
+id: L1-FCH-PWR-0001 # {Level}-{Domain}-{Topic}-{Sequence}
+version: 0.1.0
+status: proposed # proposed | approved | retired
+priority: Must # Must | Should | Could
+tier: L1 # L0 | L1 | L2
+title: Short, testable requirement title
+domain: FCH # Flight Control Hardware
+topic: PWR # OPS | PWR | THM | STR | ELM | BRD | INT | CRT (same as the ID's topic)
+rationale: Why this is needed, intent and context
+statement: >-
+  The FCH ... shall ... under ... conditions.
+acceptance_criteria:
+  - Given ..., when ..., then ... (measurable)
+  - Given ..., when ..., then ... (measurable)
+verify_method: Test # Test | Analysis | Inspection | Demonstration
+parent_ids: [] # empty for L0; e.g., ["L0-FCH-CRT-0005"] for L1, ["L1-FCH-PWR-0007"] for L2
+interfaces: [] # ICD files in docs/architecture/icd/, e.g., ["icd-telemetry-radio"]
+constraints: [] # e.g., regs/standards or physical constraints
+assumptions: []
+dependencies: [] # other requirement IDs if any
+test_refs: [] # test procedure IDs or paths, e.g., ["fch-hardware-design/test_procedures/psu_regulation_test.md"]
+# implementation_refs: [] # optional, L2: links to design artifacts (see COLLABORATION.md); omit at L0/L1
+owner: team-or-person
+created_on: "2025-09-30"
+modified_on: "2025-09-30"
+notes: []
+tags: [power]

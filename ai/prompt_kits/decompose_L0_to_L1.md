@@ -63,13 +63,15 @@ Please create L1 requirements that:
 4. Use clear, measurable acceptance criteria
 5. Include rationale explaining subsystem responsibilities
 
-Provide each L1 requirement in YAML format with:
-- id: L1-FCH-{SUBSYSTEM}-NNNN (where SUBSYSTEM is PSU, THM, STR, ELM, BRD, INT)
-- title, statement, priority, status, owner
-- parent_requirement: [L0 ID]
-- implementation_subsystem: [subsystem code]
-- rationale, acceptance_criteria, verification_method
-- related_requirements (linking to other L1s and parent L0)
+Provide each L1 requirement as a YAML list entry following
+docs/requirements/templates/requirement.template.yaml, to be appended to the L1 requirements
+file (always use the .yaml extension), with:
+- id: L1-FCH-{TOPIC}-NNNN (where TOPIC is OPS, PWR, THM, STR, ELM, BRD, INT or CRT)
+- tier: L1, domain: FCH, topic: [topic code]
+- title, statement, rationale, priority (Must | Should | Could), status: proposed, owner
+- acceptance_criteria as Given/When/Then items, verify_method (Test | Analysis | Inspection | Demonstration)
+- parent_ids: [L0 ID]
+- dependencies (other L1 IDs), constraints, assumptions, notes, tags
 ```
 
 ## Example: Decomposing Power L0 to L1
@@ -108,27 +110,37 @@ Targets:
 Will generate 4-5 L1 requirements like:
 
 ```yaml
-id: L1-FCH-PWR-0010
-title: Voltage regulation subsystem shall supply regulated DC rails to all FCH circuits
-statement: |
-  The voltage regulation subsystem shall convert the battery input (11-14V) to regulated
-  DC outputs (5V, 3.3V, 12V) with strict regulation (±5% across temperature) and low ripple
-  (<100mV peak-to-peak) for digital logic, sensors, and output drivers.
+- id: L1-FCH-PWR-0010
+  tier: L1
+  title: Voltage regulation subsystem supplies regulated DC rails to all FCH circuits
+  domain: FCH
+  topic: PWR
+  statement: >-
+    The voltage regulation subsystem shall convert the battery input (11-14V) to regulated
+    DC outputs (5V, 3.3V, 12V) with regulation within ±5% across temperature and ripple below
+    100mV peak-to-peak for digital logic, sensors, and output drivers.
+  acceptance_criteria:
+    - Given 10% to 100% load and -20°C to +60°C, when output voltage is measured, then it is
+      within ±5% of nominal.
+  verify_method: Test
+  parent_ids: [L0-FCH-PWR-0001]
+  # ... remaining fields as in requirement.template.yaml
 
-parent_requirement: L0-FCH-PWR-0001
-implementation_subsystem: PSU
-...
-
-id: L1-FCH-THM-0010
-title: Thermal management system shall maintain component temperatures within safe limits
-statement: |
-  The thermal management system shall dissipate heat from power converters and high-power
-  components to maintain all semiconductor junction temperatures below maximum ratings
-  across the full operating environment (-20°C to +60°C ambient).
-
-parent_requirement: L0-FCH-PWR-0001
-implementation_subsystem: THM
-...
+- id: L1-FCH-THM-0010
+  tier: L1
+  title: Thermal management system maintains component temperatures within safe limits
+  domain: FCH
+  topic: THM
+  statement: >-
+    The thermal management system shall dissipate heat from power converters and high-power
+    components to keep all semiconductor junction temperatures below maximum ratings across the
+    full operating environment (-20°C to +60°C ambient).
+  acceptance_criteria:
+    - Given +60°C ambient and maximum load, when junction temperatures are measured, then each
+      is below its rated maximum.
+  verify_method: Test
+  parent_ids: [L0-FCH-PWR-0001]
+  # ... remaining fields as in requirement.template.yaml
 ```
 
 ## Validation Checklist
@@ -142,9 +154,9 @@ After Claude generates L1 requirements, verify:
 - [ ] No circular dependencies between L1s
 - [ ] Each L1 specifies acceptance criteria, not design approach
 - [ ] Rationale explains subsystem responsibility and trade-offs
-- [ ] `parent_requirement` field links to parent L0
-- [ ] `implementation_subsystem` field is filled in correctly
-- [ ] `related_requirements` links to sibling L1s and parent L0
+- [ ] `parent_ids` links to the parent L0
+- [ ] `domain` and `topic` (topic code) are filled in correctly
+- [ ] `dependencies` links to sibling L1s where relevant
 
 ## Refining the Output
 
@@ -166,13 +178,13 @@ After creating L1 requirements:
 
 1. Have domain experts (thermal engineer, power engineer, etc.) review L1 for their subsystem
 2. Ensure L1s are consistent and non-conflicting
-3. Update `status` to APPROVED when team agrees
-4. Use **L2 Specification Prompt Kit** to detail each L1 into design specs
-5. Run traceability validator to verify complete hierarchy
+3. Update `status` to `approved` when team agrees
+4. Detail each L1 into L2 design specs (an L1 → L2 prompt kit is not yet available)
+5. Check the hierarchy (`parent_ids`) by review; a traceability validator is planned
 
 ---
 
 **Example Files**:
 - `L0` requirements: See `docs/requirements/L0/`
-- `L1` requirements: See `docs/requirements/L1/`
-- Detailed instruction: See `../../ai/instruction_sheet.md`
+- `L1` requirements: `docs/requirements/L1/` (no entries yet)
+- Detailed instruction: See `../instruction_sheet.md`
