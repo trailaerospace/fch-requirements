@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed. **Amended by ADR 014 and ADR 015** (2026-12-07): the external CAN port of the Primary and the Secondary is removed (external CAN devices use CAN#2); each unit, including the Monitor, has its own connector set with two CAN lines (CAN#1 motor control, CAN#2 low speed).
+Proposed. **Amended by ADR 014 and ADR 015** (2026-12-07): the external CAN port of the Primary and the Secondary is removed (external CAN devices use CAN#2); each unit, including the Monitor, has its own connector set with two CAN lines (CAN#1 motor control, CAN#2 low speed). The Link A/B interface type is an open decision in ADR 016 (UART or SPI).
 
 ## Context
 
@@ -60,7 +60,7 @@ The UART column is as given in the ST export; whether it includes low-power UART
 ## Decision
 
 ### 1. Inter-processor data links
-1. **Two independent point-to-point UART links**: **Link A Monitor–Primary** and **Link B Monitor–Secondary**. Each is full duplex, uses DMA, and runs at a fixed rate in the Mbit/s range (rate set by the data budget, Open item 1).
+1. **Two independent point-to-point UART links**: **Link A Monitor–Primary** and **Link B Monitor–Secondary**. Each is full duplex, uses DMA, and runs at a fixed rate in the Mbit/s range (rate set by the data budget, Open item 1). *ADR 016: the interface type (UART or SPI) is reopened as an open decision (D1); UART stands until D1 is closed.*
 2. **No data link between the Primary and the Secondary.** All cross-comparison data goes through the Monitor.
 3. **Link integrity by protocol**: every message carries a message ID, a sequence number, a timestamp and a CRC computed with the MCU's hardware CRC unit. A link is "healthy" only while valid, fresh messages arrive within a timeout; a missing, repeated, out-of-order or corrupt message is detected and counted. The loss of a link is treated as a failure indication for the far unit, not as a loss of the near unit.
 4. **Electrical isolation**: each link crosses a **digital isolator** at the boundary between the Monitor and the Primary or Secondary power domain, so that a power or ground fault in one unit does not propagate to the Monitor or, through it, to the other unit. If the units are on separate boards, RS-422 differential transceivers are used on the link.
@@ -177,6 +177,7 @@ Low-Level Functions:
 - L0-FCH-CRT-0020: DAA means meet the required system risk ratio for the airspace of operation
 
 ## References
+- ADR 016: Inter-Processor Data Link Interface on the Card: UART or SPI (Open Decision)
 - ADR 014: CAN Network Architecture: Per-Unit Connector Sets, Two CAN Lines per Unit, and CAN#1 Motor-Control Ports with Listen Ports
 - ADR 015: CAN#2 Low-Speed Bus for GNSS, Remote ID, Telemetry, Command Input and External Devices
 - ADR 013: Dedicated ESC CAN Bus with DroneCAN Control and MAVLink Tunneled over DroneCAN, and PWM Outputs for Analog-Input ESCs
