@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed. Extended by ADR 015 (2026-12-07): CAN-capable command-input devices may also be connected to CAN#2; their place in the arbitration is open.
+Proposed. Extended by ADR 015 (2026-12-07): CAN-capable command-input devices may also be connected to CAN#2; their place in the arbitration is open. Amended 2026-12-07: SBUS distribution in hardware from one RC input (item 2a); LAN control path per ADR 008 section 7.
 
 ## Context
 
@@ -76,6 +76,17 @@ This ADR defines the two interfaces, what "valid signal present" means for each,
 ### Interfaces
 1. **LAN control input (primary)**: MAVLink 2 `MANUAL_CONTROL` messages over UDP from the ground side of the video transmitter unit, received on the FCH LAN port (ADR 008), with a MAVLink HEARTBEAT from the control source. Mode and other commands use MAVLink commands on the same path.
 2. **SBUS input (fallback)**: one SBUS input on an MCU UART receive pin, 100000 bit/s 8E2, inverted logic (MCU UART inversion if available, otherwise an external inverter). The receiver is supplied at +5 V from the FCH (inside the 4.5 to 8.4 V range of the RadioMaster ER8). The SBUS signal is **distributed to every compute unit** (ADR 002), each receiving it on its own UART input through a buffer so that a fault on one input does not load the others.
+2a. **SBUS distribution from one RC input** (amendment, 2026-12-07):
+   - **One RC-IN connector**, on the Primary's connector set. The SBUS signal is shared with the Secondary and the Monitor through the **internal connections** of the FCH.
+   - **Split in hardware, never in software.** The signal is split on the board in front of the processors. No processor receives SBUS and forwards it to another unit (that would be a Primary–Secondary data path, ADR 010, and a Primary failure would remove the input from all units).
+   - **One buffer per branch** (Primary, Secondary, Monitor), so a short or stuck input on one unit does not affect the others.
+   - **Isolation**: the branches to the Secondary and the Monitor cross a **digital isolator** at the power-domain boundary, as the other inter-unit signals (ADR 010).
+   - **Buffers rated for partial power-down (I_off)**, so an unpowered unit neither loads the line nor is back-powered through it.
+   - **Receiver power from the OR supply** (a current-limited +5 V derived from both power lines), not from the Primary's supply, so the loss of one power line does not remove SBUS from the other units.
+   - **Inversion**: by each processor's UART RX inversion if available (ADR 012 check C2), otherwise by one inverter at the input before the split.
+   - **Input protection**: ESD and over-voltage protection at the RC-IN connector, so a fault at the connector cannot damage the stages after the split.
+   - The receiver, its cable and the input stage before the split remain common to all units. This is accepted because SBUS is a fallback input whose loss leads to the lost-link behavior (item 7, L0-FCH-CRT-0017).
+   - PPM can be supported later on the same split if each branch goes to a pin that can be set as UART RX or timer input capture (not part of the baseline).
 
 ### Validity
 3. **SBUS is "present"** only when all of these hold:
@@ -123,11 +134,11 @@ The following are **not part of the baseline**:
 
 ### Open items
 1. **Lost-link behavior and timeouts**: the manual-control-loss timeout and the action (hold, return home, land, terminate) for each flight phase (L0-FCH-CRT-0017; candidate ADR).
-2. **LAN traffic separation for control**: VLAN, dedicated switch port or separate network for control traffic; QoS; latency and loss budget for control messages; availability of the switch and video transmitter as part of the control path.
+2. **LAN traffic separation for control**: *partly closed by ADR 008 section 7* (managed switch in a separate box, control and video VLANs, priority for control traffic, Primary only on the LAN). Remaining: latency and loss budget for control messages; QoS of the video/IP radio (ADR 008 open item 11).
 3. **Receiver specification**: allowed receiver types and the required failsafe setting (failsafe flag set, or No Pulses); whether SBUS frames with the frame-lost flag set over a run of frames count as loss.
 4. **Take-over rules**: debounce time, any stick or switch position check before SBUS takes control, mode on take-over, and the return to LAN control.
 5. **Ground-side LAN control source**: how the video transmitter ground unit produces `MANUAL_CONTROL` (joystick or GCS), its system/component IDs, send rate, and authentication of control messages.
-6. **Electrical interface**: SBUS voltage level and input protection; whether the chosen STM32 UART supports RX inversion (to be confirmed in the reference manual) or an external inverter is needed; buffering for distribution to three units; receiver power and its protection.
+6. **Electrical interface**: SBUS voltage level and input protection; whether the chosen STM32 UART supports RX inversion (to be confirmed in the reference manual) or an external inverter is needed; buffering for distribution to three units and receiver power: *closed by item 2a*; remaining: buffer and isolator part selection and the protection circuit values.
 7. **Which compute unit acts on control input**: control authority per unit (ADR 002 open item 1), and how the Monitor uses SBUS (for example, for termination commands).
 8. **Arming and kill switch**: which source can arm, disarm or terminate, and on which channel.
 
