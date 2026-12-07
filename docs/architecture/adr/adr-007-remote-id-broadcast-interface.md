@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. Bus assignment amended by ADR 015 (2026-12-07): the Remote ID module is on CAN#2.
 
 ## Context
 
@@ -111,7 +111,7 @@ The following are **not decided here** (see Open items): the CAN bus the module 
 ### Negative
 ⚠️ **Remote ID does not by itself enable controlled-airspace operation.** Under the current CARs, controlled airspace needs an ATC authorization (901.71), and transponder airspace needs a transponder with altitude reporting unless ATC waives it (901.46). These are separate from this ADR.
 ⚠️ **The Canadian rule is not final.** The standard, message content, transmission technology and compliance process may change before the regulation is published (full implementation expected in 2030). The module choice may need to change; the interface should not.
-⚠️ **A non-safety-critical node on the flight-critical CAN bus.** A failed RID module could load or disturb the bus shared with the ESCs (ADR 003) and GNSS (ADR 004). This must be shown not to affect safety-critical functions (L0-FCH-CRT-0010), or the module must be put on a separate bus.
+⚠️ **A non-safety-critical node on the flight-critical CAN bus.** A failed RID module could load or disturb the bus shared with the ESCs (ADR 003) and GNSS (ADR 004). This must be shown not to affect safety-critical functions (L0-FCH-CRT-0010), or the module must be put on a separate bus. *(ADR 013: the RID module is not on the dedicated ESC bus; the remaining concern is its effect on GNSS if it shares the GNSS bus.)* *(ADR 015: the concern now applies to CAN#2, where the module shares the bus with GNSS and CAN command input on that unit.)*
 ⚠️ **Operator data depends on the C2 link and the ground station.** The FCH must forward OPERATOR_ID, SELF_ID and SYSTEM from MAVLink to DroneCAN; without them, only the take-off location can be sent.
 ⚠️ **Arming depends on the module.** A RID fault blocks take-off; the in-flight response to a RID failure must be defined so that it does not create a larger hazard.
 ⚠️ **Tamper resistance spans the module and the FCH.** ArduRemoteID offers `LOCK_LEVEL` and signed firmware, but the FCH software must also prevent disabling Remote ID; ArduPilot needs a special firmware build for this.
@@ -126,7 +126,7 @@ The following are **not decided here** (see Open items): the CAN bus the module 
 ### Open items
 1. **Regulatory tracking**: follow NPA 2026-005 through Canada Gazette Parts I and II; read the NPA text; add an L0 requirement for Remote ID once the means of compliance is known (ASTM F3411 version, Bluetooth/Wi-Fi mode, rates, declaration process, serial number).
 2. **Controlled-airspace equipment**: a separate decision is needed on the transponder and altitude reporting for transponder airspace (CAR 901.46) and on the information given to ATC for authorization (CAR 901.71).
-3. **CAN bus assignment**: whether the RID module shares the ESC/GNSS bus or has its own bus, and the bus-load and fault-containment analysis for L0-FCH-CRT-0010.
+3. **CAN bus assignment**: whether the RID module shares the ESC/GNSS bus or has its own bus, and the bus-load and fault-containment analysis for L0-FCH-CRT-0010. *ADR 013: the ESC bus is excluded; whether the RID module shares the GNSS bus or has its own remains open.* *ADR 015: the Remote ID module is on CAN#2 (low speed) of one unit, which it shares with GNSS and other low-speed devices; which unit, and the fault-containment analysis, are ADR 015 open items 2 and 5.*
 4. **Source unit**: which compute unit sends BASIC_ID and LOCATION and forwards operator data, and how the other units take over if it fails (ADR 002).
 5. **In-flight loss of Remote ID**: alert only, or a defined failsafe (HLF-009).
 6. **Module selection**: supplier, serial number, ASTM F3411 compliance, supply current, antenna placement relative to the telemetry and GNSS antennas.
@@ -173,6 +173,8 @@ Low-Level Functions:
 - L0-FCH-CRT-0002: RPAS indicates RPA altitude to the pilot within ±16 m in controlled airspace (same altitude source)
 
 ## References
+- ADR 015: CAN#2 Low-Speed Bus for GNSS, Remote ID, Telemetry, Command Input and External Devices
+- ADR 013: Dedicated ESC CAN Bus with DroneCAN Control and MAVLink Tunneled over DroneCAN, and PWM Outputs for Analog-Input ESCs
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - ADR 003: Use CAN Bus with Optional PWM Output for Motor (ESC) Control in Multirotor Configurations
 - ADR 004: GNSS Receiver Data Interfaces

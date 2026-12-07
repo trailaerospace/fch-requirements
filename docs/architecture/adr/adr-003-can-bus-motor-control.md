@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. **Amended by ADR 013 and ADR 014** (2026-12-07): the PWM outputs are an alternative interface for analog-input ESCs, not a second throttle path into CAN ESCs; the bus architecture, protocol and command authority are decided there. See "Amendments by ADR 013" below.
 
 ## Context
 
@@ -88,6 +88,8 @@ The FCH will command the ESCs of multirotor configurations over a **CAN bus**, u
 
 The FCH will also provide an **optional PWM throttle output** for each motor, in addition to CAN. Both the CAN and the PWM outputs are kept in the hardware. The PWM output can be enabled or left unused by configuration and does not carry ESC status.
 
+> **Amended by ADR 013.** The PWM outputs are **4 on the Primary and 4 on the Secondary**, independent of each other, and are an **alternative interface for analog-input ESCs only**: a motor is driven either over CAN or by PWM, never both. The FCH contains **no CAN/PWM or Primary/Secondary switchover logic**; any actuator-switching box with voting logic is outside the scope of the FCH requirement set. The Monitor does not read the PWM outputs. RPM feedback is added for PWM-driven motors.
+
 The following are **not decided here** (see Open items):
 - the switchover logic between the CAN and PWM paths (which path commands the motors in each state, and how a failure is detected), to be worked out later;
 - the ESC protocol (T-MOTOR TM-UAVCAN for the V-series, or DroneCAN or CUBECAN for the VL-series);
@@ -101,11 +103,11 @@ The following are **not decided here** (see Open items):
 ✅ ESC health is observable in flight: bus voltage, current, temperature, speed, and over-current, over-temperature, stall and throttle-lost flags. This supports the health monitoring in HLF-008 and the annunciation required by L0-FCH-CRT-0012.
 ✅ ESC parameters and node IDs can be set over the bus, which reduces wiring and per-ESC configuration effort.
 ✅ Both manuals are based on DroneCAN, for which an open-source stack (libcanard) is referenced by the V-series manual (https://github.com/dronecan/libcanard).
-✅ The optional PWM output gives each motor a second, independent, point-to-point throttle path in addition to the shared CAN bus, so a CAN bus failure does not by itself remove all motor commands. The ESCs support PWM and CAN throttle inputs together, with a configurable priority and (V-series) an automatic switch when one input is abnormal.
+✅ The optional PWM output gives each motor a second, independent, point-to-point throttle path in addition to the shared CAN bus, so a CAN bus failure does not by itself remove all motor commands. The ESCs support PWM and CAN throttle inputs together, with a configurable priority and (V-series) an automatic switch when one input is abnormal. *(Superseded by ADR 013: PWM is not used as a second path into CAN ESCs, so this benefit is not claimed.)*
 
 ### Negative
 ⚠️ **The CAN bus is a common point of failure.** One bus shared by all ESCs means a bus short, a bus-off node, a stuck or babbling transmitter, or a failed transceiver can affect all motors at once. For a quadrotor this is a single failure that can lead to loss of control, so it must be evaluated against L0-FCH-CRT-0005, L0-FCH-CRT-0011 and L0-FCH-CRT-0016, and against the isolation recommendations in ARP94910 section 3.1.3.2 (see ADR 001).
-⚠️ **PWM adds hardware and open questions.** It needs one output pin and one wire per motor (per driving unit), carries no ESC status, and its resolution depends on the timer resolution of the FCH (the pulse range is 900 µs wide, 1040 to 1940 µs). Having two command paths into each ESC creates a new failure mode: the two paths can disagree, or the wrong one can be in command. Until the switchover logic is defined, the safety benefit of the second path cannot be claimed. The PWM-port behavior in CAN mode (see above) must be confirmed so that the PWM output does not contend with an ESC output.
+⚠️ **PWM adds hardware and open questions.** It needs one output pin and one wire per motor (per driving unit), carries no ESC status, and its resolution depends on the timer resolution of the FCH (the pulse range is 900 µs wide, 1040 to 1940 µs). Having two command paths into each ESC creates a new failure mode: the two paths can disagree, or the wrong one can be in command. Until the switchover logic is defined, the safety benefit of the second path cannot be claimed. The PWM-port behavior in CAN mode (see above) must be confirmed so that the PWM output does not contend with an ESC output. *(ADR 013: with PWM as an alternative interface only, the two-path disagreement and switchover concerns no longer apply; the per-pin hardware, missing ESC status and timer-resolution points remain.)*
 ⚠️ **Command loss behavior is only partly documented.** The V-series ESC sets the throttle to zero after an unspecified timeout; zero throttle on all motors of a multirotor leaves the aircraft without thrust. The VL-series manual does not describe loss-of-command behavior at all. The behavior of the actual ESC must be established before the failure responses in ADR 002 (emergency landing, flight termination, return home) can rely on it.
 ⚠️ **Several compute units on one bus.** With the three units of ADR 002, only one unit should command the ESCs at a time; the ESC protocol is a broadcast with no sender authentication or arbitration of commands, so two units transmitting throttle would produce conflicting commands. Unique node IDs are required for every device on the bus (VL-series), including the three compute units.
 ⚠️ **Bus loading and node count.** Manufacturer guidance is at most 8 nodes per CAN channel and 2400 frames/s at 1 Mbit/s; status rates must be set so that the command traffic keeps its timing.
@@ -128,6 +130,17 @@ The following are **not decided here** (see Open items):
 7. **Motor and ESC redundancy**: the configuration (quadrotor vs hexarotor or octorotor with motor-out tolerance) is not decided here and strongly affects the loss-of-control probability under ADR 001.
 8. **Timing**: command period, maximum command latency, and status rate, derived from the control loop requirements.
 9. **Motor fault handling**: which ESC status flags (over-current, stall, over-temperature, throttle lost) cause which response.
+
+### Amendments by ADR 013
+| ADR 003 open item | Status after ADR 013 |
+|---|---|
+| 1. ESC protocol and product | **Protocol closed**: DroneCAN with the standard ESC types (`esc.RawCommand` 1030, `esc.Status` 1034), plus MAVLink 2 tunneled over DroneCAN for configuration and maintenance. Product selection remains open (ADR 013 open item 9). |
+| 2. CAN architecture | **Closed**: one dedicated ESC CAN bus with all motors (quadrotor); two dedicated buses, 4 motors each on the Primary and the Secondary, for the future octocopter. Topology and termination remain open (ADR 014 open item 2): each unit's CAN#1 has 8 interconnected connectors, 6 for nodes and 2 for listening (ADR 014). |
+| 3. Command authority | **Closed for normal operation**: only the Primary transmits throttle on its bus (and the Secondary on its own bus in the octocopter); the Monitor is listen-only, with its TX not wired (ADR 014). Motor command after a Primary failure in the quadrotor remains open (ADR 013 open item 1). |
+| 4. Switchover logic between CAN and PWM | **Closed**: no switchover is implemented in the FCH; PWM is an alternative interface only. |
+| 5. PWM output details | **Partly closed**: 4 independent outputs on each of the Primary and the Secondary; the Monitor does not read them. Signal parameters remain open (ADR 013 open item 15). |
+| 7. Motor and ESC redundancy | **Partly closed**: quadrotor baseline; future octocopter with a single failure leading to a controlled emergency landing on 4 motors (ADR 013 section 4). |
+| 9. Motor fault handling | **Extended**: RPM feedback for PWM-driven motors (ADR 013 open items 16 and 17). |
 
 ## Alternatives
 
@@ -165,6 +178,8 @@ Low-Level Functions:
 - L0-FCH-CRT-0016: Probability of loss of RPA control is remote or less
 
 ## References
+- ADR 014: CAN Network Architecture: Per-Unit Connector Sets, Two CAN Lines per Unit, and CAN#1 Motor-Control Ports with Listen Ports
+- ADR 013: Dedicated ESC CAN Bus with DroneCAN Control and MAVLink Tunneled over DroneCAN, and PWM Outputs for Analog-Input ESCs (amends this ADR)
 - ADR 001: Use VMS Redundancy Type T2 per ARP94910
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - T-MOTOR V-series communication manual (TM-UAVCAN V2.3), https://cn.tmotor.com/uploadfile/downloads/tmotor-v-series-communication-manual-zh-cn.pdf

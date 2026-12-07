@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. Bus assignment amended by ADR 015 (2026-12-07): DroneCAN GNSS receivers are on CAN#2 of the unit they serve.
 
 ## Context
 
@@ -89,7 +89,7 @@ The following are **not decided here** (see Open items): which compute units con
 ✅ All three receivers publish single-point horizontal accuracy (1.2 to 2.5 m) well inside the ±10 m figure of L0-FCH-CRT-0001.
 
 ### Negative
-⚠️ **The CAN bus becomes a shared resource.** GNSS data on the same bus as the ESCs (ADR 003) adds traffic and a common failure path; the V-series ESC manual limits total traffic to 2400 frames/s at 1 Mbit/s and recommends at most 8 nodes per bus. A separate bus for GNSS and compass is an option.
+⚠️ **The CAN bus becomes a shared resource.** GNSS data on the same bus as the ESCs (ADR 003) adds traffic and a common failure path; the V-series ESC manual limits total traffic to 2400 frames/s at 1 Mbit/s and recommends at most 8 nodes per bus. A separate bus for GNSS and compass is an option. *(ADR 013: the ESC bus is dedicated to the ESCs, so GNSS is not on it; this concern now applies only to the GNSS/Remote ID bus.)* *(ADR 015: on CAN#2, GNSS shares the bus with Remote ID, CAN telemetry and command-input devices and external devices; see ADR 015 open item 5.)*
 ⚠️ **High-end and commercial receivers use different protocols and interfaces**, so the FCH needs two receiver drivers (DroneCAN and NovAtel serial logs) with a common internal GNSS data format.
 ⚠️ **A UART receiver is point-to-point.** With three compute units, one receiver can serve only one unit unless the serial data is split or each unit has its own receiver, which affects cost, mass and the independence of the units (ADR 002).
 ⚠️ **NovAtel CAN does not fit the DroneCAN bus.** If the NovAtel receiver is ever put on CAN, it speaks J1939/NMEA2000 (transmit-only NMEA2000 position messages), needs its own address claim, and should not be mixed with DroneCAN traffic without analysis.
@@ -105,7 +105,7 @@ The following are **not decided here** (see Open items): which compute units con
 
 ### Open items
 1. **Receiver-to-unit mapping**: which compute unit(s) connect to which GNSS interface, whether there is one receiver or more than one (redundancy), and how the Monitor obtains GNSS data (ADR 002 open item 6).
-2. **CAN bus assignment**: whether the GNSS node shares the ESC CAN bus (ADR 003) or has its own bus; termination and connector arrangement.
+2. **CAN bus assignment**: whether the GNSS node shares the ESC CAN bus (ADR 003) or has its own bus; termination and connector arrangement. *ADR 013: closed for the ESC bus. GNSS is not on the dedicated ESC bus and needs its own CAN bus; termination, connectors and the units on that bus remain open.* *ADR 015: DroneCAN GNSS receivers are on CAN#2 (low speed) of the unit they serve; each unit has its own CAN#2. Bit rate ("low speed" vs the Holybro 1 Mbit/s default) is ADR 015 open item 1.*
 3. **UART protocol**: the NovAtel log set and binary/ASCII format to be parsed, rates, and the protocol for any non-NovAtel receiver on UART (the provided documents do not describe u-blox protocols). The OEM7 Commands and Logs Reference Manual is needed.
 4. **Receiver selection per class**: confirm the NovAtel model (OEM719, OEM729, OEM7600, OEM7700 or OEM7720), connector and mass/size, and the supply (3.3 V card vs enclosure).
 5. **Message set and rate on DroneCAN**: the DroneCAN GNSS messages and rates used, and how position accuracy (covariance, fix type) is conveyed to the navigation filter.
@@ -150,6 +150,9 @@ Low-Level Functions:
 - L0-FCH-CRT-0002: RPAS indicates RPA altitude to the pilot within ±16 m in controlled airspace
 
 ## References
+- ADR 014: CAN Network Architecture: Per-Unit Connector Sets, Two CAN Lines per Unit, and CAN#1 Motor-Control Ports with Listen Ports
+- ADR 015: CAN#2 Low-Speed Bus for GNSS, Remote ID, Telemetry, Command Input and External Devices
+- ADR 013: Dedicated ESC CAN Bus with DroneCAN Control and MAVLink Tunneled over DroneCAN, and PWM Outputs for Analog-Input ESCs
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - ADR 003: Use CAN Bus with Optional PWM Output for Motor (ESC) Control in Multirotor Configurations
 - ADR 005: GNSS Time Synchronization Using a PPS Input

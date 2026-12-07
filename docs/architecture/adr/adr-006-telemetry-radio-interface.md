@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. Extended by ADR 015 (2026-12-07): CAN-capable telemetry devices may also be connected to CAN#2; the UART below remains the baseline.
 
 ## Context
 
@@ -90,6 +90,8 @@ The following are **not part of the baseline**:
 - USB to the radio (used only for configuration from a PC);
 - RFD900x GPIO, PPM/SBUS pass-through and multipoint/mesh firmware.
 
+> **ADR 015.** CAN-capable telemetry devices (radios or bridges) may be connected to a unit's CAN#2 **in addition to** this UART. The UART interface is unchanged. Telemetry over CAN#2 is rate-limited because of bus load (ADR 015 open item 3).
+
 The following are **not decided here** (see Open items): which compute unit(s) connect to the radio, the radio model and power class, the frequency band and regional settings, link redundancy, and the lost-link behavior.
 
 ## Consequences
@@ -160,6 +162,7 @@ Low-Level Functions:
 - L0-FCH-CRT-0017: RPA behaves predictably and consistently when positive control is lost
 
 ## References
+- ADR 015: CAN#2 Low-Speed Bus for GNSS, Remote ID, Telemetry, Command Input and External Devices
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - ADR 003: Use CAN Bus with Optional PWM Output for Motor (ESC) Control in Multirotor Configurations
 - ADR 004: GNSS Receiver Data Interfaces
