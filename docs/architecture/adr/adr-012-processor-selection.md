@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. Criterion M2 amended by ADR 014 (2026-12-07); the selection is unchanged.
 
 ## Context
 
@@ -34,15 +34,18 @@ All part data below is from the STM32 lists unless stated otherwise. The UART co
 | ID | Criterion | Derived from | Threshold |
 |---|---|---|---|
 | M1 | One part for all three units | ADR 010 (decision maker) | Same part number, package and temperature grade for Primary, Secondary and Monitor |
-| M2 | CAN FD controllers | ADR 003 (ESC bus), ADR 004 / ADR 007 (GNSS / Remote ID bus), ADR 010 (external CAN port) | ≥ 3 |
+| M2 | CAN FD controllers | ADR 014: CAN#1 motor control (ADR 013) and CAN#2 low speed (ADR 015) on every unit; a second listen input on the Monitor for the octocopter (ADR 014 open item 1). The external CAN port of ADR 010 is removed. | ≥ 3 (≥ 2 if the octocopter Monitor does not need a second listen input) |
 | M3 | Ethernet MAC with IEEE 1588 | ADR 008 (payload LAN), ADR 005 / ADR 008 (PTP option) | ≥ 1, 10/100 Mbit/s, IEEE 1588 |
 | M4 | Serial ports (USART/UART) | ADR 004 (GNSS fallback), ADR 006 (telemetry, RTS/CTS), ADR 009 (SBUS, 100000 bit/s 8E2), ADR 010 (Monitor links, external UART), debug | ≥ 6 on the Primary/Secondary (Monitor link, SBUS, GNSS fallback, telemetry, external UART, debug) plus 2 spare; ≥ 2 with RTS/CTS |
 | M5 | USB device controller | ADR 011 (maintenance port) | ≥ 1, USB 2.0 full speed |
 | M6 | Sensor and memory buses | ADR 002 (IMU, barometer, magnetometer per unit); sensor workbook (interfaces) | SPI: one bus per IMU (bus independence), barometer on SPI, plus 1 for non-volatile parameter/log memory (≥ 4 for ADR 002's one IMU per unit; ≥ 6 for the workbook's three IMUs and two barometers on one processor unless buses are shared). I²C or I³C: ≥ 1, for magnetometers without SPI |
-| M7 | Timers | ADR 003 (PWM outputs), ADR 005 (PPS input capture), ADR 010 (alive signals) | PWM outputs for the ESC fallback, and input-capture channels for PPS and alive signals |
+| M7 | Timers | ADR 013 (4 PWM outputs and 4 RPM inputs on the Primary and the Secondary), ADR 005 (PPS input capture), ADR 010 (alive signals) | 4 PWM output channels and 4 RPM input-capture channels per Primary/Secondary, and input-capture channels for PPS and alive signals |
 | M8 | Operating temperature | Airborne equipment inside an enclosure; L0 value to be set | −40 °C minimum; maximum ≥ 105 °C to leave margin above an expected 85 °C environment for self-heating |
 | M9 | Memory for the flight software | Flight software size (not yet known) | Internal flash and RAM hold the flight software with ≥ 50 % spare at entry into service |
 | M10 | Marketing status | Supply | "Active" in the ST list |
+
+> **ADR 014 note on M2.** With two CAN lines per unit, 2 controllers are enough unless the octocopter Monitor uses the third controller as a second listen input (ADR 014 open item 1). If M2 is lowered to 2, the STM32H573ZI (rejected only on M2) becomes a candidate again and the ranking must be repeated. The STM32H743/H753 still fail M8. Until ADR 014 open item 1 is closed, M2 stays at 3 and the selection is unchanged.
+
 
 ### Weighted criteria (used to rank candidates that pass M1 to M10)
 
@@ -190,6 +193,7 @@ High-Level Functions:
 - L0-FCH-CRT-0015: Software and airborne electronic hardware affecting containment are developed to a TCCA-recognised standard
 
 ## References
+- ADR 014: CAN Network Architecture: Per-Unit Connector Sets, Two CAN Lines per Unit, and CAN#1 Motor-Control Ports with Listen Ports
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - ADR 003 to ADR 011 (interface needs used in the criteria)
 - STM32H5 and STM32H7 product lists (docs/reference_information); ST AN2606 Rev 71; PX4 Pixhawk 6X page

@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 ## Status
-Proposed
+Proposed. Extended by ADR 015 (2026-12-07): CAN-capable command-input devices may also be connected to CAN#2; their place in the arbitration is open.
 
 ## Context
 
@@ -96,6 +96,8 @@ The following are **not part of the baseline**:
 - remote stick control over the SiK telemetry link (ADR 006), which remains for telemetry and commands;
 - `RC_CHANNELS_OVERRIDE` as the LAN control message (MANUAL_CONTROL is used).
 
+> **ADR 015.** CAN-capable command-input devices may be connected to a unit's CAN#2 **in addition to** the LAN and SBUS inputs, which are unchanged. How a CAN source fits the validity and arbitration rules above is ADR 015 open item 4.
+
 ## Consequences
 
 ### Positive
@@ -168,6 +170,7 @@ Low-Level Functions:
 - L0-FCH-CRT-0010: Non-safety-critical systems, equipment and payload do not adversely affect safety-critical systems
 
 ## References
+- ADR 015: CAN#2 Low-Speed Bus for GNSS, Remote ID, Telemetry, Command Input and External Devices
 - ADR 002: Three-Unit Primary / Secondary / Monitor Compute Architecture
 - ADR 006: Telemetry Radio Interface
 - ADR 008: Payload Communication over an Ethernet LAN
